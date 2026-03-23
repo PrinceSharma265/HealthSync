@@ -1,0 +1,24 @@
+# Complete .env file example
+# Keep your existing database config and add email config below
+
+# Database Configuration (KEEP THESE - Don't remove!)
+DB_HOST=localhost
+DB_USER=root
+DB_PASSWORD=1qazxcvb
+DB_NAME=healthsync
+PORT=3001
+
+# Email Configuration (ADD THESE BELOW)
+SMTP_HOST=smtp.gmail.com
+SMTP_PORT=587
+SMTP_SECURE=false
+SMTP_USER=your-email@gmail.com
+SMTP_PASS=your-16-character-app-password
+EMAIL_FROM=your-email@gmail.com
+
+
+
+
+
+
+

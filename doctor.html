@@ -1,0 +1,1288 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Doctor Home - HealthSync</title>
+    <link rel="stylesheet" href="styles.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        /* Modern UI Styles for Doctor Page */
+        * {
+            box-sizing: border-box;
+        }
+
+        html, body {
+            height: 100%;
+            font-family: 'Inter', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            overflow-x: hidden;
+            margin: 0;
+            padding: 0;
+        }
+
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: 
+                radial-gradient(circle at 20% 80%, rgba(120, 119, 198, 0.3) 0%, transparent 50%),
+                radial-gradient(circle at 80% 20%, rgba(255, 255, 255, 0.1) 0%, transparent 50%),
+                radial-gradient(circle at 40% 40%, rgba(120, 119, 198, 0.2) 0%, transparent 50%);
+            animation: backgroundShift 20s ease-in-out infinite;
+            z-index: -1;
+        }
+
+        @keyframes backgroundShift {
+            0%, 100% { transform: translateX(0) translateY(0); }
+            33% { transform: translateX(30px) translateY(-30px); }
+            66% { transform: translateX(-20px) translateY(20px); }
+        }
+
+        /* Floating particles */
+        .particles {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 1;
+        }
+
+        .particle {
+            position: absolute;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 50%;
+            animation: float 15s infinite linear;
+        }
+
+        .particle:nth-child(1) { width: 4px; height: 4px; left: 10%; animation-delay: 0s; }
+        .particle:nth-child(2) { width: 6px; height: 6px; left: 20%; animation-delay: 2s; }
+        .particle:nth-child(3) { width: 3px; height: 3px; left: 30%; animation-delay: 4s; }
+        .particle:nth-child(4) { width: 5px; height: 5px; left: 40%; animation-delay: 6s; }
+        .particle:nth-child(5) { width: 4px; height: 4px; left: 50%; animation-delay: 8s; }
+        .particle:nth-child(6) { width: 6px; height: 6px; left: 60%; animation-delay: 10s; }
+        .particle:nth-child(7) { width: 3px; height: 3px; left: 70%; animation-delay: 12s; }
+        .particle:nth-child(8) { width: 5px; height: 5px; left: 80%; animation-delay: 14s; }
+        .particle:nth-child(9) { width: 4px; height: 4px; left: 90%; animation-delay: 16s; }
+
+        @keyframes float {
+            0% { transform: translateY(100vh) rotate(0deg); opacity: 0; }
+            10% { opacity: 1; }
+            90% { opacity: 1; }
+            100% { transform: translateY(-100px) rotate(360deg); opacity: 0; }
+        }
+
+        /* Hamburger menu styling */
+        .hamburger-menu {
+            position: relative;
+        }
+
+        .hamburger-toggle {
+            width: 30px;
+            height: 30px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-around;
+            cursor: pointer;
+            z-index: 1001;
+            position: relative;
+            padding: 5px;
+        }
+
+        .hamburger-toggle span {
+            width: 100%;
+            height: 3px;
+            background: #667eea !important;
+            border-radius: 3px;
+            transition: all 0.3s ease;
+            display: block !important;
+            position: relative;
+            z-index: 1002;
+            opacity: 1 !important;
+            visibility: visible !important;
+        }
+
+        .hamburger-toggle.active span:nth-child(1) {
+            transform: rotate(45deg) translate(8px, 8px);
+        }
+
+        .hamburger-toggle.active span:nth-child(2) {
+            opacity: 0;
+        }
+
+        .hamburger-toggle.active span:nth-child(3) {
+            transform: rotate(-45deg) translate(7px, -7px);
+        }
+
+        .hamburger-nav {
+            position: fixed;
+            top: 0;
+            left: -300px;
+            width: 280px;
+            height: 100vh;
+            background: white;
+            box-shadow: 2px 0 10px rgba(0, 0, 0, 0.1);
+            transition: left 0.3s ease;
+            z-index: 1000;
+            padding-top: 80px;
+        }
+
+        .hamburger-nav.active {
+            left: 0;
+        }
+
+        .hamburger-links {
+            list-style: none;
+            padding: 0;
+        }
+
+        .hamburger-links li {
+            margin: 0;
+        }
+
+        .hamburger-links a {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            padding: 1rem 2rem;
+            color: #1e293b;
+            text-decoration: none;
+            border-left: 3px solid transparent;
+            transition: all 0.3s ease;
+        }
+
+        .hamburger-links a:hover {
+            background: rgba(102, 126, 234, 0.1);
+            border-left-color: #667eea;
+            color: #667eea;
+        }
+
+        .hamburger-links i {
+            width: 20px;
+            text-align: center;
+            color: #667eea !important;
+        }
+
+        /* Header styling */
+        .header {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(20px);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.2);
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+            z-index: 1000;
+            padding: 0.25rem 2rem;
+        }
+
+        .nav {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .nav-brand a {
+            display: flex;
+            align-items: center;
+            gap: 0.4rem;
+            text-decoration: none;
+            color: #1e293b;
+            font-size: 1rem;
+            font-weight: 700;
+        }
+
+        .nav-brand i {
+            color: #667eea;
+            font-size: 1.2rem;
+        }
+
+        /* Main container */
+        .main-container {
+            position: relative;
+            z-index: 10;
+            min-height: 100vh;
+            padding: 100px 2rem 2rem;
+        }
+
+        /* Dashboard card */
+        .dashboard-card {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(20px);
+            border-radius: 24px;
+            padding: 2rem;
+            width: 100%;
+            max-width: 900px;
+            margin: 0 auto;
+            box-shadow: 
+                0 25px 50px rgba(0, 0, 0, 0.15),
+                0 0 0 1px rgba(255, 255, 255, 0.2);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            animation: slideUp 0.8s ease-out;
+        }
+
+        @keyframes slideUp {
+            from {
+                opacity: 0;
+                transform: translateY(50px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* Dashboard header */
+        .dashboard-header {
+            text-align: center;
+            margin-bottom: 2rem;
+        }
+
+        .dashboard-header h1 {
+            font-size: 2.5rem;
+            font-weight: 700;
+            margin: 0 0 0.5rem 0;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .dashboard-header p {
+            color: #64748b;
+            font-size: 1.1rem;
+            font-weight: 400;
+        }
+
+        /* Main content grid */
+        .main-content-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        /* Profile section */
+        .profile-section {
+            margin-bottom: 0;
+        }
+
+        .profile-card {
+            background: rgba(255, 255, 255, 0.95);
+            border: 2px solid rgba(226, 232, 240, 0.8);
+            border-radius: 20px;
+            padding: 1.5rem;
+            transition: all 0.3s ease;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            text-align: center;
+            height: 100%;
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.1);
+        }
+
+        .profile-card:hover {
+            border-color: rgba(102, 126, 234, 0.5);
+            box-shadow: 0 20px 40px rgba(102, 126, 234, 0.15);
+            transform: translateY(-2px);
+        }
+
+        .profile-heading {
+            margin: 1rem 0;
+            color: #1e293b;
+            font-size: 1.1rem;
+            font-weight: 700;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            text-align: center;
+        }
+
+        .profile-details {
+            text-align: left;
+            width: 100%;
+        }
+
+        .avatar-wrapper {
+            position: relative;
+            margin-bottom: 0.75rem;
+        }
+
+        .avatar-placeholder {
+            width: 80px;
+            height: 80px;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 2rem;
+            margin: 0 auto;
+            box-shadow: 0 8px 25px rgba(102, 126, 234, 0.3);
+        }
+
+        .profile-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0.5rem 0;
+            border-bottom: 1px solid #e2e8f0;
+        }
+
+        .profile-row:last-child {
+            border-bottom: none;
+        }
+
+        .profile-row .label {
+            font-weight: 600;
+            color: #374151;
+            font-size: 0.85rem;
+        }
+
+        .profile-row span:last-child {
+            color: #1e293b;
+            font-weight: 500;
+            font-size: 0.85rem;
+        }
+
+        .edit-profile-btn {
+            margin-top: 1rem;
+            padding: 0.75rem 1.5rem;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            border: none;
+            color: white;
+            border-radius: 12px;
+            font-size: 0.9rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            box-shadow: 0 8px 25px rgba(102, 126, 234, 0.3);
+        }
+
+        .edit-profile-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 15px 35px rgba(102, 126, 234, 0.4);
+        }
+
+        /* Appointments section */
+        .appointments-section {
+            background: rgba(255, 255, 255, 0.95);
+            border: 2px solid rgba(226, 232, 240, 0.8);
+            border-radius: 20px;
+            padding: 1.5rem;
+            transition: all 0.3s ease;
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.1);
+        }
+
+        .appointments-section:hover {
+            border-color: rgba(102, 126, 234, 0.5);
+            box-shadow: 0 20px 40px rgba(102, 126, 234, 0.15);
+            transform: translateY(-2px);
+        }
+
+        .appointments-section h3 {
+            color: #374151;
+            margin-bottom: 1.5rem;
+            font-weight: 700;
+            font-size: 1.3rem;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        /* Appointment cards styling */
+        .appointment-card {
+            background: rgba(255, 255, 255, 0.9);
+            border: 1px solid rgba(226, 232, 240, 0.8);
+            border-radius: 12px;
+            padding: 1rem;
+            margin-bottom: 1rem;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.05);
+        }
+
+        .appointment-card:hover {
+            border-color: rgba(102, 126, 234, 0.5);
+            box-shadow: 0 8px 25px rgba(102, 126, 234, 0.15);
+            transform: translateY(-2px);
+        }
+
+        .appointment-card h4 {
+            color: #1e293b;
+            font-size: 1rem;
+            font-weight: 600;
+            margin: 0 0 0.5rem 0;
+        }
+
+        .appointment-card p {
+            color: #64748b;
+            font-size: 0.85rem;
+            margin: 0.25rem 0;
+        }
+
+        .appointment-card .appointment-type {
+            color: #667eea;
+            font-weight: 600;
+            font-size: 0.8rem;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .appointment-card .appointment-time {
+            color: #374151;
+            font-weight: 500;
+        }
+
+        .appointment-card .appointment-patient {
+            color: #1e293b;
+            font-weight: 500;
+        }
+
+        .appointment-card .chat-btn {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            border: none;
+            color: white;
+            padding: 0.5rem 1rem;
+            border-radius: 8px;
+            font-size: 0.8rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin-top: 0.5rem;
+            box-shadow: 0 4px 15px rgba(102, 126, 234, 0.3);
+        }
+
+        .appointment-card .chat-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(102, 126, 234, 0.4);
+        }
+
+        /* No appointments message */
+        .no-appointments {
+            text-align: center;
+            color: #64748b;
+            font-style: italic;
+            padding: 2rem;
+        }
+
+        /* Payment Settings Modal Styles */
+        .qr-upload-container {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .current-qr {
+            width: 150px;
+            height: 150px;
+            border: 2px dashed #e2e8f0;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+            background: #f8fafc;
+        }
+
+        .current-qr img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .qr-placeholder {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            color: #9ca3af;
+            text-align: center;
+        }
+
+        .qr-placeholder i {
+            font-size: 2rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .qr-placeholder p {
+            margin: 0;
+            font-size: 0.875rem;
+        }
+
+        .payment-methods-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 1rem;
+            margin-top: 0.5rem;
+        }
+
+        .payment-method-option {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 1rem;
+            border: 2px solid #e2e8f0;
+            border-radius: 12px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            background: #fff;
+        }
+
+        .payment-method-option:hover {
+            border-color: #667eea;
+            background: #f8fafc;
+        }
+
+        .payment-method-option input[type="checkbox"] {
+            display: none;
+        }
+
+        .payment-method-option input[type="checkbox"]:checked + i + span {
+            color: #667eea;
+        }
+
+        .payment-method-option input[type="checkbox"]:checked {
+            background: #667eea;
+        }
+
+        .payment-method-option i {
+            font-size: 1.5rem;
+            margin-bottom: 0.5rem;
+            color: #64748b;
+        }
+
+        .payment-method-option span {
+            font-size: 0.875rem;
+            font-weight: 500;
+            color: #374151;
+        }
+
+        .checkbox-label {
+            display: flex;
+            align-items: center;
+            cursor: pointer;
+            font-weight: 500;
+            color: #374151;
+        }
+
+        .checkbox-label input[type="checkbox"] {
+            margin-right: 0.75rem;
+            width: 18px;
+            height: 18px;
+        }
+
+        .file-upload-btn {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+            padding: 0.75rem 1.5rem;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            font-weight: 600;
+            border: none;
+            box-shadow: 0 4px 15px rgba(102, 126, 234, 0.3);
+        }
+
+        .file-upload-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(102, 126, 234, 0.4);
+        }
+
+        /* Responsive design */
+        @media (max-width: 768px) {
+            .main-content-grid {
+                grid-template-columns: 1fr;
+                gap: 1.5rem;
+            }
+            
+            .dashboard-header h1 {
+                font-size: 2rem;
+            }
+            
+            .dashboard-card {
+                padding: 1.5rem;
+            }
+
+            .payment-methods-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        /* Settings Section Styles */
+        .settings-section {
+            padding: 2rem 0;
+        }
+
+        .settings-content {
+            margin-top: 2rem;
+        }
+
+        .settings-card {
+            background: rgba(255, 255, 255, 0.6);
+            border-radius: 16px;
+            padding: 1.5rem;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
+        }
+
+        .settings-item {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 1.5rem;
+            margin-bottom: 1rem;
+            background: white;
+            border-radius: 12px;
+            border: 1px solid rgba(102, 126, 234, 0.1);
+            transition: all 0.3s ease;
+        }
+
+        .settings-item:hover {
+            border-color: #667eea;
+            box-shadow: 0 4px 15px rgba(102, 126, 234, 0.15);
+            transform: translateY(-2px);
+        }
+
+        .settings-item.logout-item {
+            border-color: rgba(239, 68, 68, 0.2);
+        }
+
+        .settings-item.logout-item:hover {
+            border-color: #ef4444;
+            background: rgba(239, 68, 68, 0.05);
+        }
+
+        .settings-item-header {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            flex: 1;
+        }
+
+        .settings-item-icon {
+            width: 48px;
+            height: 48px;
+            border-radius: 12px;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 1.25rem;
+        }
+
+        .settings-item-icon.logout-icon {
+            background: linear-gradient(135deg, #ef4444, #dc2626);
+        }
+
+        .settings-item-info h3 {
+            font-size: 1.1rem;
+            font-weight: 600;
+            color: #1e293b;
+            margin-bottom: 0.25rem;
+        }
+
+        .settings-item-info p {
+            font-size: 0.9rem;
+            color: #64748b;
+            margin: 0;
+        }
+
+        .settings-action-btn {
+            width: 40px;
+            height: 40px;
+            border-radius: 8px;
+            border: none;
+            background: rgba(102, 126, 234, 0.1);
+            color: #667eea;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-decoration: none;
+        }
+
+        .settings-action-btn:hover {
+            background: #667eea;
+            color: white;
+            transform: scale(1.1);
+        }
+
+        .settings-action-btn.logout-btn {
+            background: rgba(239, 68, 68, 0.1);
+            color: #ef4444;
+        }
+
+        .settings-action-btn.logout-btn:hover {
+            background: #ef4444;
+            color: white;
+        }
+
+        .section-header {
+            margin-bottom: 2rem;
+        }
+
+        .section-header h2 {
+            font-size: 2rem;
+            color: #1e293b;
+            margin-bottom: 0.5rem;
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+
+        .section-header p {
+            color: #64748b;
+            font-size: 1rem;
+        }
+    </style>
+</head>
+<body>
+    <!-- Floating particles -->
+    <div class="particles">
+        <div class="particle"></div>
+        <div class="particle"></div>
+        <div class="particle"></div>
+        <div class="particle"></div>
+        <div class="particle"></div>
+        <div class="particle"></div>
+        <div class="particle"></div>
+        <div class="particle"></div>
+        <div class="particle"></div>
+    </div>
+    <header class="header">
+        <nav class="nav">
+            <div class="nav-brand">
+                <div class="hamburger-menu">
+                    <div class="hamburger-toggle" id="leftHamburgerToggle">
+                        <span></span>
+                        <span></span>
+                        <span></span>
+                    </div>
+                    <div class="hamburger-nav" id="leftHamburgerNav">
+                        <ul class="hamburger-links">
+                            <li><a href="#" id="doctorProfileLink" onclick="event.preventDefault(); navigateToDoctorProfile(); return false;"><i class="fas fa-user-md"></i> My Profile</a></li>
+                            <li><a href="#appointments" onclick="navigateToSection('appointments'); return false;"><i class="fas fa-calendar-alt"></i> Appointments</a></li>
+                            <li><a href="doctor-patient-records.html"><i class="fas fa-file-medical"></i> Patient Records</a></li>
+                            <li><a href="#settings" onclick="navigateToSection('settings'); return false;"><i class="fas fa-cog"></i> Settings</a></li>
+                        </ul>
+                    </div>
+                </div>
+                <a href="doctor.html" style="text-decoration: none; color: inherit; display: flex; align-items: center; gap: 0.5rem;">
+                    <i class="fas fa-heartbeat"></i>
+                    <span class="brand-name">HealthSync</span>
+                </a>
+            </div>
+        </nav>
+    </header>
+
+    <div class="main-container">
+        <div class="dashboard-card">
+            <!-- Dashboard Header -->
+            <div class="dashboard-header">
+                <h1>Welcome Back, Doctor!</h1>
+                <p>Manage your practice and patient care with ease</p>
+            </div>
+
+            <!-- Main Dashboard Section -->
+            <div class="main-content-grid">
+                <!-- Profile Section -->
+                <div class="profile-section">
+                    <div class="profile-card">
+                        <!-- Profile Picture -->
+                        <div class="avatar-wrapper">
+                            <img id="doctorAvatar" alt="Profile" src="" style="display:none;" />
+                            <div id="doctorAvatarPlaceholder" class="avatar-placeholder"><i class="fas fa-user-md"></i></div>
+                        </div>
+                        
+                        <!-- Profile Information Heading -->
+                        <h3 class="profile-heading">Profile Information</h3>
+                        
+                        <!-- Profile Details -->
+                        <div class="profile-details">
+                            <div class="profile-row"><span class="label">Name</span><span id="doctorName">-</span></div>
+                            <div class="profile-row"><span class="label">Email</span><span id="doctorEmail">-</span></div>
+                            <div class="profile-row"><span class="label">Phone</span><span id="doctorPhone">-</span></div>
+                            <div class="profile-row"><span class="label">Speciality</span><span id="doctorSpeciality">-</span></div>
+                            <div class="profile-row"><span class="label">Address</span><span id="doctorAddress">-</span></div>
+                            <div class="profile-row"><span class="label">Qualifications</span><span id="doctorQualifications">-</span></div>
+                            <div class="profile-row"><span class="label">Education</span><span id="doctorEducation">-</span></div>
+                        </div>
+                        
+                        <!-- Ratings Section -->
+                        <div id="doctorRatingsSection" style="margin-top: 1.5rem; padding-top: 1.5rem; border-top: 2px solid #e2e8f0;">
+                            <h3 class="profile-heading" style="margin-bottom: 1rem;">My Ratings</h3>
+                            <div id="doctorRatingStats" style="margin-bottom: 1rem;">
+                                <!-- Rating stats will be loaded here -->
+                            </div>
+                        </div>
+                        
+                        <div style="display: flex; gap: 0.5rem; width: 100%;">
+                            <button id="editProfileBtn" class="edit-profile-btn" onclick="openEditProfileModal()" style="flex: 1;">
+                                <i class="fas fa-edit"></i>
+                                Edit Profile
+                            </button>
+                            <button id="paymentSettingsBtn" class="edit-profile-btn" onclick="openPaymentSettingsModal()" style="flex: 1; background: linear-gradient(135deg, #10b981, #059669);">
+                                <i class="fas fa-credit-card"></i>
+                                Payment Settings
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Appointments Section -->
+                <div class="appointments-section">
+                    <h3><i class="fas fa-calendar-alt"></i> Upcoming Appointments</h3>
+                    <div id="doctorApptList"></div>
+                </div>
+            </div>
+
+            <!-- Appointments Section -->
+            <div id="appointments" class="settings-section" style="display: none;">
+                <div class="settings-content">
+                    <div class="section-header">
+                        <h2><i class="fas fa-calendar-alt"></i> My Appointments</h2>
+                        <p>View all your upcoming and previous appointments</p>
+                    </div>
+                    
+                    <!-- Tab Navigation -->
+                    <div class="appointment-tabs" style="display: flex; gap: 0.5rem; margin-bottom: 2rem; border-bottom: 2px solid #e2e8f0;">
+                        <button id="doctorUpcomingTab" class="tab-button active" onclick="showDoctorAppointmentTab('upcoming')" style="padding: 0.75rem 1.5rem; border: none; background: #10b981; color: white; border-radius: 8px 8px 0 0; cursor: pointer; font-size: 0.9rem; font-weight: 500; transition: all 0.2s;">
+                            <i class="fas fa-clock"></i> Upcoming
+                        </button>
+                        <button id="doctorPreviousTab" class="tab-button" onclick="showDoctorAppointmentTab('previous')" style="padding: 0.75rem 1.5rem; border: none; background: #f1f5f9; color: #64748b; border-radius: 8px 8px 0 0; cursor: pointer; font-size: 0.9rem; font-weight: 500; transition: all 0.2s;">
+                            <i class="fas fa-history"></i> Previous
+                        </button>
+                    </div>
+
+                    <!-- Upcoming Appointments Section -->
+                    <div id="doctorUpcomingSection" class="appointments-section" style="display: block;">
+                        <div id="doctorUpcomingAppointments" class="appointments-list">
+                            <!-- Upcoming appointments will be loaded here -->
+                        </div>
+                    </div>
+
+                    <!-- Previous Appointments Section -->
+                    <div id="doctorPreviousSection" class="appointments-section" style="display: none;">
+                        <div id="doctorPreviousAppointments" class="appointments-list">
+                            <!-- Previous appointments will be loaded here -->
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Settings Section -->
+            <div id="settings" class="settings-section" style="display: none;">
+                <div class="settings-content">
+                    <div class="section-header">
+                        <h2><i class="fas fa-cog"></i> Settings</h2>
+                        <p>Manage your account settings and preferences</p>
+                    </div>
+                    
+                    <div class="settings-card">
+                        <div class="settings-item">
+                            <div class="settings-item-header">
+                                <div class="settings-item-icon">
+                                    <i class="fas fa-user-md"></i>
+                                </div>
+                                <div class="settings-item-info">
+                                    <h3>Profile Management</h3>
+                                    <p>Update your profile and professional information</p>
+                                </div>
+                            </div>
+                            <button class="settings-action-btn" onclick="openEditProfileModal()">
+                                <i class="fas fa-arrow-right"></i>
+                            </button>
+                        </div>
+                        
+                        <div class="settings-item">
+                            <div class="settings-item-header">
+                                <div class="settings-item-icon">
+                                    <i class="fas fa-credit-card"></i>
+                                </div>
+                                <div class="settings-item-info">
+                                    <h3>Payment Settings</h3>
+                                    <p>Manage consultation fees and payment methods</p>
+                                </div>
+                            </div>
+                            <button class="settings-action-btn" onclick="openPaymentSettingsModal()">
+                                <i class="fas fa-arrow-right"></i>
+                            </button>
+                        </div>
+                        
+                        <div class="settings-item">
+                            <div class="settings-item-header">
+                                <div class="settings-item-icon">
+                                    <i class="fas fa-shield-alt"></i>
+                                </div>
+                                <div class="settings-item-info">
+                                    <h3>Privacy & Security</h3>
+                                    <p>Manage your privacy settings and security</p>
+                                </div>
+                            </div>
+                            <button class="settings-action-btn" onclick="openPrivacySecurityModal()">
+                                <i class="fas fa-arrow-right"></i>
+                            </button>
+                        </div>
+                        
+                        <div class="settings-item logout-item">
+                            <div class="settings-item-header">
+                                <div class="settings-item-icon logout-icon">
+                                    <i class="fas fa-sign-out-alt"></i>
+                                </div>
+                                <div class="settings-item-info">
+                                    <h3>Log Out</h3>
+                                    <p>Sign out of your account</p>
+                                </div>
+                            </div>
+                            <button class="settings-action-btn logout-btn" onclick="logout()">
+                                <i class="fas fa-sign-out-alt"></i>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Edit Profile Modal -->
+    <div id="editProfileModal" class="modal" style="display: none;">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>Edit Profile</h2>
+                <span class="close" onclick="closeEditProfileModal()">&times;</span>
+            </div>
+            <form id="editProfileForm" enctype="multipart/form-data">
+                <div class="form-group">
+                    <label for="profilePicture">Profile Picture</label>
+                    <div class="profile-picture-upload">
+                        <div class="current-picture">
+                            <img id="currentProfilePicture" alt="Current Profile" src="" style="display: none;" />
+                            <div id="currentProfilePlaceholder" class="avatar-placeholder">
+                                <i class="fas fa-user-md"></i>
+                            </div>
+                        </div>
+                        <input type="file" id="profilePicture" name="profilePicture" accept="image/*" onchange="previewProfilePicture(this)" />
+                        <label for="profilePicture" class="file-upload-btn">
+                            <i class="fas fa-camera"></i>
+                            Choose Photo
+                        </label>
+                    </div>
+                </div>
+                
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="editName">Full Name</label>
+                        <input type="text" id="editName" name="name" required />
+                    </div>
+                    <div class="form-group">
+                        <label for="editEmail">Email</label>
+                        <input type="email" id="editEmail" name="email" required />
+                    </div>
+                </div>
+                
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="editPhone">Phone</label>
+                        <input type="tel" id="editPhone" name="phone" required />
+                    </div>
+                    <div class="form-group">
+                        <label for="editSpecialization">Specialization</label>
+                        <input type="text" id="editSpecialization" name="specialization" list="specializationList" autocomplete="off" required />
+                        <datalist id="specializationList">
+                            <option value="General Practice">
+                            <option value="Internal Medicine">
+                            <option value="Cardiology">
+                            <option value="Dermatology">
+                            <option value="Neurology">
+                            <option value="Orthopedics">
+                            <option value="Pediatrics">
+                            <option value="Gynecology">
+                            <option value="Obstetrics">
+                            <option value="Urology">
+                            <option value="Ophthalmology">
+                            <option value="ENT (Ear, Nose, Throat)">
+                            <option value="Pulmonology">
+                            <option value="Gastroenterology">
+                            <option value="Endocrinology">
+                            <option value="Rheumatology">
+                            <option value="Psychiatry">
+                            <option value="Oncology">
+                            <option value="Radiology">
+                            <option value="Anesthesiology">
+                            <option value="Emergency Medicine">
+                            <option value="Pathology">
+                            <option value="Surgery">
+                            <option value="Plastic Surgery">
+                            <option value="Nephrology">
+                            <option value="Hematology">
+                            <option value="Allergy & Immunology">
+                            <option value="Infectious Disease">
+                            <option value="Physical Medicine & Rehabilitation">
+                            <option value="Sports Medicine">
+                            <option value="Geriatrics">
+                            <option value="Family Medicine">
+                        </datalist>
+                    </div>
+                </div>
+                
+                <div class="form-group">
+                    <label for="editAddress">Address</label>
+                    <textarea id="editAddress" name="address" rows="3" required></textarea>
+                </div>
+                
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="editQualifications">Qualifications</label>
+                        <textarea id="editQualifications" name="qualifications" rows="2" required></textarea>
+                    </div>
+                    <div class="form-group">
+                        <label for="editEducation">Education</label>
+                        <textarea id="editEducation" name="education" rows="2" required></textarea>
+                    </div>
+                </div>
+                
+                <div class="form-actions">
+                    <button type="button" class="btn-secondary" onclick="closeEditProfileModal()">Cancel</button>
+                    <button type="submit" class="btn-primary">Save Changes</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Payment Settings Modal -->
+    <div id="paymentSettingsModal" class="modal" style="display: none;">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2><i class="fas fa-credit-card"></i> Payment Settings</h2>
+                <span class="close" onclick="closePaymentSettingsModal()">&times;</span>
+            </div>
+            <form id="paymentSettingsForm" enctype="multipart/form-data">
+                <div class="form-group">
+                    <label for="consultationFee">Consultation Fee (INR)</label>
+                    <div style="position: relative;">
+                        <span style="position: absolute; left: 12px; top: 50%; transform: translateY(-50%); color: #64748b; font-weight: 600;">₹</span>
+                        <input type="number" id="consultationFee" name="consultationFee" min="0" step="1" placeholder="0" style="padding-left: 30px;" required />
+                    </div>
+                </div>
+                
+                <div class="form-group">
+                    <label for="qrCodeImage">QR Code for Payment</label>
+                    <div class="qr-upload-container">
+                        <div class="current-qr">
+                            <img id="currentQrCode" alt="Current QR Code" src="" style="display: none;" />
+                            <div id="currentQrPlaceholder" class="qr-placeholder">
+                                <i class="fas fa-qrcode"></i>
+                                <p>No QR Code uploaded</p>
+                            </div>
+                        </div>
+                        <input type="file" id="qrCodeImage" name="qrCodeImage" accept="image/*" onchange="previewQrCode(this)" />
+                        <label for="qrCodeImage" class="file-upload-btn">
+                            <i class="fas fa-upload"></i>
+                            Upload QR Code
+                        </label>
+                    </div>
+                    <small style="color: #64748b; margin-top: 0.5rem; display: block;">
+                        Upload a QR code image for UPI payment methods like PhonePe, Google Pay, Paytm, BHIM UPI, or bank transfers
+                    </small>
+                </div>
+                
+                <div class="form-group">
+                    <label>Payment Methods</label>
+                    <div class="payment-methods-grid">
+                        <label class="payment-method-option">
+                            <input type="checkbox" name="paymentMethods" value="qr_code" checked>
+                            <i class="fas fa-qrcode"></i>
+                            <span>UPI QR Code</span>
+                        </label>
+                        <label class="payment-method-option">
+                            <input type="checkbox" name="paymentMethods" value="card">
+                            <i class="fas fa-credit-card"></i>
+                            <span>Card Payment</span>
+                        </label>
+                        <label class="payment-method-option">
+                            <input type="checkbox" name="paymentMethods" value="bank_transfer">
+                            <i class="fas fa-university"></i>
+                            <span>Bank Transfer</span>
+                        </label>
+                        <label class="payment-method-option">
+                            <input type="checkbox" name="paymentMethods" value="cash">
+                            <i class="fas fa-money-bill"></i>
+                            <span>Cash</span>
+                        </label>
+                    </div>
+                </div>
+                
+                <div class="form-group">
+                    <label class="checkbox-label">
+                        <input type="checkbox" id="paymentActive" name="isActive" checked>
+                        <span class="checkmark"></span>
+                        Enable payment collection for appointments
+                    </label>
+                </div>
+                
+                <div class="form-actions">
+                    <button type="button" class="btn-secondary" onclick="closePaymentSettingsModal()">Cancel</button>
+                    <button type="submit" class="btn-primary">
+                        <i class="fas fa-save"></i>
+                        Save Payment Settings
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Privacy & Security Modal -->
+    <div id="privacySecurityModal" class="modal" style="display: none;">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2><i class="fas fa-shield-alt"></i> Privacy & Security</h2>
+                <span class="close" onclick="closePrivacySecurityModal()">&times;</span>
+            </div>
+            <form id="privacySecurityForm">
+                <div class="form-group">
+                    <label for="currentPassword">Current Password</label>
+                    <input type="password" id="currentPassword" name="currentPassword" placeholder="Enter your current password" required />
+                </div>
+                
+                <div class="form-group">
+                    <label for="newPassword">New Password</label>
+                    <input type="password" id="newPassword" name="newPassword" placeholder="Enter your new password" required />
+                    <small style="color: #64748b; margin-top: 0.5rem; display: block;">
+                        Password must be at least 6 characters long
+                    </small>
+                </div>
+                
+                <div class="form-group">
+                    <label for="confirmPassword">Confirm New Password</label>
+                    <input type="password" id="confirmPassword" name="confirmPassword" placeholder="Confirm your new password" required />
+                </div>
+                
+                <div class="form-actions">
+                    <button type="button" class="btn-secondary" onclick="closePrivacySecurityModal()">Cancel</button>
+                    <button type="submit" class="btn-primary">
+                        <i class="fas fa-save"></i>
+                        Change Password
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Reminder Modal -->
+    <div id="reminderModal" class="modal" style="display: none;">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2><i class="fas fa-bell"></i> Set Follow-up Reminder</h2>
+                <span class="close" onclick="closeReminderModal()">&times;</span>
+            </div>
+            <form id="reminderForm">
+                <div class="form-group">
+                    <label>Patient</label>
+                    <input type="text" id="reminderPatientName" readonly style="background: #f1f5f9; cursor: not-allowed;" />
+                </div>
+                
+                <div class="form-group">
+                    <label>Original Appointment Date</label>
+                    <input type="text" id="reminderAppointmentDate" readonly style="background: #f1f5f9; cursor: not-allowed;" />
+                </div>
+                
+                <div class="form-group">
+                    <label for="reminderDays">Follow-up Reminder (Days)</label>
+                    <select id="reminderDays" name="reminderDays" required style="width: 100%; padding: 0.75rem; border: 2px solid #e2e8f0; border-radius: 8px; font-size: 1rem;">
+                        <option value="">Select days...</option>
+                        <option value="1">1 day</option>
+                        <option value="2">2 days</option>
+                        <option value="3">3 days</option>
+                        <option value="4">4 days</option>
+                        <option value="5">5 days</option>
+                        <option value="6">6 days</option>
+                        <option value="7">7 days</option>
+                        <option value="8">8 days</option>
+                        <option value="9">9 days</option>
+                        <option value="10">10 days</option>
+                        <option value="11">11 days</option>
+                        <option value="12">12 days</option>
+                        <option value="13">13 days</option>
+                        <option value="14">14 days</option>
+                        <option value="15">15 days</option>
+                    </select>
+                    <small style="color: #64748b; margin-top: 0.5rem; display: block;">
+                        Patient will receive 2 reminder emails: one immediately and one 1 day before the follow-up date.
+                    </small>
+                </div>
+                
+                <div class="form-actions">
+                    <button type="button" class="btn-secondary" onclick="closeReminderModal()">Cancel</button>
+                    <button type="submit" class="btn-primary">
+                        <i class="fas fa-bell"></i>
+                        Set Reminder
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Prescription Modal -->
+    <div id="prescriptionModal" class="modal" style="display: none;">
+        <div class="modal-content" style="max-width: 800px; max-height: 90vh; overflow-y: auto;">
+            <div class="modal-header">
+                <h2><i class="fas fa-prescription"></i> Add Prescription/Remark</h2>
+                <span class="close" onclick="closePrescriptionModal()">&times;</span>
+            </div>
+            <form id="prescriptionForm" enctype="multipart/form-data">
+                <div class="form-group">
+                    <label for="prescriptionPatientName">Patient</label>
+                    <input type="text" id="prescriptionPatientName" readonly style="background: #f1f5f9; cursor: not-allowed;" />
+                </div>
+
+                <div class="form-group">
+                    <label for="prescriptionImage">Prescription Image (Optional)</label>
+                    <input type="file" id="prescriptionImage" name="prescriptionImage" accept="image/*" />
+                    <small style="color: #64748b; margin-top: 0.5rem; display: block;">
+                        Upload a photo of the prescription if available
+                    </small>
+                    <div id="prescriptionImagePreview" style="margin-top: 1rem; display: none;">
+                        <img id="prescriptionImagePreviewImg" src="" alt="Preview" style="max-width: 200px; max-height: 200px; border-radius: 8px; border: 2px solid #e2e8f0;" />
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label for="prescriptionRemarks">Remarks</label>
+                    <textarea id="prescriptionRemarks" name="prescriptionRemarks" rows="6" placeholder="Enter any remarks, instructions, or notes..." style="width: 100%; padding: 0.75rem; border: 2px solid #e2e8f0; border-radius: 8px; font-family: inherit; resize: vertical;"></textarea>
+                </div>
+
+                <div class="form-actions">
+                    <button type="button" class="btn-secondary" onclick="closePrescriptionModal()">Cancel</button>
+                    <button type="submit" class="btn-primary">
+                        <i class="fas fa-save"></i>
+                        Save Prescription
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script src="doctor.js"></script>
+    <script src="back-button.js"></script>
+</body>
+</html>
+

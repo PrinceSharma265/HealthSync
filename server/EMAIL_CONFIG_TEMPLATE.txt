@@ -1,0 +1,24 @@
+# Copy this to .env file in the server directory
+
+# Database Configuration
+DB_HOST=localhost
+DB_USER=root
+DB_PASSWORD=your_db_password
+DB_NAME=healthsync
+
+# Email Configuration (SMTP)
+# For Gmail: Use App Password (not regular password)
+# Get App Password: Google Account → Security → 2-Step Verification → App passwords
+SMTP_HOST=smtp.gmail.com
+SMTP_PORT=587
+SMTP_SECURE=false
+SMTP_USER=your-email@gmail.com
+SMTP_PASS=your-16-character-app-password
+EMAIL_FROM=your-email@gmail.com
+
+
+
+
+
+
+

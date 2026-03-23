@@ -1,0 +1,1488 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Patient Home - HealthSync</title>
+    <link rel="stylesheet" href="styles.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        /* Modern Patient Dashboard Design */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        html, body {
+            height: 100%;
+            font-family: 'Inter', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            overflow-x: hidden;
+        }
+
+        /* Animated background with floating elements */
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: 
+                radial-gradient(circle at 20% 80%, rgba(120, 119, 198, 0.3) 0%, transparent 50%),
+                radial-gradient(circle at 80% 20%, rgba(255, 255, 255, 0.1) 0%, transparent 50%),
+                radial-gradient(circle at 40% 40%, rgba(120, 119, 198, 0.2) 0%, transparent 50%);
+            animation: backgroundFloat 20s ease-in-out infinite;
+            z-index: 0;
+        }
+
+        @keyframes backgroundFloat {
+            0%, 100% { transform: translateY(0px) rotate(0deg); }
+            50% { transform: translateY(-30px) rotate(180deg); }
+        }
+
+        /* Floating particles */
+        .particles {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 1;
+        }
+
+        .particle {
+            position: absolute;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 50%;
+            animation: float 15s infinite linear;
+        }
+
+        .particle:nth-child(1) { width: 4px; height: 4px; left: 10%; animation-delay: 0s; }
+        .particle:nth-child(2) { width: 6px; height: 6px; left: 20%; animation-delay: 2s; }
+        .particle:nth-child(3) { width: 3px; height: 3px; left: 30%; animation-delay: 4s; }
+        .particle:nth-child(4) { width: 5px; height: 5px; left: 40%; animation-delay: 6s; }
+        .particle:nth-child(5) { width: 4px; height: 4px; left: 50%; animation-delay: 8s; }
+        .particle:nth-child(6) { width: 6px; height: 6px; left: 60%; animation-delay: 10s; }
+        .particle:nth-child(7) { width: 3px; height: 3px; left: 70%; animation-delay: 12s; }
+        .particle:nth-child(8) { width: 5px; height: 5px; left: 80%; animation-delay: 14s; }
+        .particle:nth-child(9) { width: 4px; height: 4px; left: 90%; animation-delay: 16s; }
+
+        @keyframes float {
+            0% { transform: translateY(100vh) rotate(0deg); opacity: 0; }
+            10% { opacity: 1; }
+            90% { opacity: 1; }
+            100% { transform: translateY(-100vh) rotate(360deg); opacity: 0; }
+        }
+
+        /* Header styling */
+        .header {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(20px);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.2);
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+            z-index: 1000;
+            padding: 0.25rem 2rem;
+        }
+
+        .nav {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .nav-brand {
+            display: flex;
+            align-items: center;
+            gap: 0.4rem;
+        }
+
+        .nav-brand a {
+            display: flex;
+            align-items: center;
+            gap: 0.4rem;
+            text-decoration: none;
+            color: #1e293b;
+            font-weight: 700;
+            font-size: 1rem;
+        }
+
+        .nav-brand i {
+            color: #667eea;
+            font-size: 1.2rem;
+        }
+
+        /* Hamburger menu styling */
+        .hamburger-menu {
+            position: relative;
+            z-index: 1002;
+        }
+
+        .hamburger-toggle {
+            width: 30px;
+            height: 30px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-around;
+            cursor: pointer;
+            z-index: 1001;
+            position: relative;
+            padding: 5px;
+        }
+
+        .hamburger-toggle span {
+            width: 100%;
+            height: 3px;
+            background: #667eea !important;
+            border-radius: 3px;
+            transition: all 0.3s ease;
+            display: block !important;
+            position: relative;
+            z-index: 1002;
+            opacity: 1 !important;
+            visibility: visible !important;
+        }
+
+        .hamburger-toggle.active span:nth-child(1) {
+            transform: rotate(45deg) translate(8px, 8px);
+        }
+
+        .hamburger-toggle.active span:nth-child(2) {
+            opacity: 0;
+        }
+
+        .hamburger-toggle.active span:nth-child(3) {
+            transform: rotate(-45deg) translate(7px, -7px);
+        }
+
+        .hamburger-nav {
+            position: fixed;
+            top: 0;
+            left: -300px;
+            width: 300px;
+            height: 100vh;
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(20px);
+            box-shadow: 0 0 50px rgba(0, 0, 0, 0.1);
+            transition: left 0.3s ease;
+            z-index: 1001;
+            padding: 80px 0 0 0;
+        }
+
+        .hamburger-nav.active {
+            left: 0;
+        }
+
+        .hamburger-links {
+            list-style: none;
+            padding: 0;
+        }
+
+        .hamburger-links li {
+            margin: 0;
+        }
+
+        .hamburger-links a {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            padding: 1rem 2rem;
+            color: #1e293b;
+            text-decoration: none;
+            font-weight: 500;
+            transition: all 0.3s ease;
+            border-left: 3px solid transparent;
+        }
+
+        .hamburger-links a:hover {
+            background: rgba(102, 126, 234, 0.1);
+            border-left-color: #667eea;
+            color: #667eea;
+        }
+
+        .hamburger-links i {
+            width: 20px;
+            text-align: center;
+            color: #667eea !important;
+        }
+
+        .hamburger-links a {
+            color: #1e293b !important;
+        }
+
+        .hamburger-links a i {
+            color: #667eea !important;
+        }
+
+        /* Settings Section Styles */
+        .settings-section {
+            padding: 2rem 0;
+        }
+
+        .settings-content {
+            margin-top: 2rem;
+        }
+
+        .settings-card {
+            background: rgba(255, 255, 255, 0.6);
+            border-radius: 16px;
+            padding: 1.5rem;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
+        }
+
+        .settings-item {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 1.5rem;
+            margin-bottom: 1rem;
+            background: white;
+            border-radius: 12px;
+            border: 1px solid rgba(102, 126, 234, 0.1);
+            transition: all 0.3s ease;
+        }
+
+        .settings-item:hover {
+            border-color: #667eea;
+            box-shadow: 0 4px 15px rgba(102, 126, 234, 0.15);
+            transform: translateY(-2px);
+        }
+
+        .settings-item.logout-item {
+            border-color: rgba(239, 68, 68, 0.2);
+        }
+
+        .settings-item.logout-item:hover {
+            border-color: #ef4444;
+            background: rgba(239, 68, 68, 0.05);
+        }
+
+        .settings-item-header {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            flex: 1;
+        }
+
+        .settings-item-icon {
+            width: 48px;
+            height: 48px;
+            border-radius: 12px;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 1.25rem;
+        }
+
+        .settings-item-icon.logout-icon {
+            background: linear-gradient(135deg, #ef4444, #dc2626);
+        }
+
+        .settings-item-info h3 {
+            font-size: 1.1rem;
+            font-weight: 600;
+            color: #1e293b;
+            margin-bottom: 0.25rem;
+        }
+
+        .settings-item-info p {
+            font-size: 0.9rem;
+            color: #64748b;
+            margin: 0;
+        }
+
+        .settings-action-btn {
+            width: 40px;
+            height: 40px;
+            border-radius: 8px;
+            border: none;
+            background: rgba(102, 126, 234, 0.1);
+            color: #667eea;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-decoration: none;
+        }
+
+        .settings-action-btn:hover {
+            background: #667eea;
+            color: white;
+            transform: scale(1.1);
+        }
+
+        .settings-action-btn.logout-btn {
+            background: rgba(239, 68, 68, 0.1);
+            color: #ef4444;
+        }
+
+        .settings-action-btn.logout-btn:hover {
+            background: #ef4444;
+            color: white;
+        }
+
+        /* Main container */
+        .main-container {
+            position: relative;
+            z-index: 10;
+            min-height: 100vh;
+            padding: 100px 2rem 2rem;
+        }
+
+        /* Dashboard card */
+        .dashboard-card {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(20px);
+            border-radius: 24px;
+            padding: 2rem;
+            width: 100%;
+            max-width: 900px;
+            margin: 0 auto;
+            box-shadow: 
+                0 25px 50px rgba(0, 0, 0, 0.15),
+                0 0 0 1px rgba(255, 255, 255, 0.2);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            animation: slideUp 0.8s ease-out;
+        }
+
+        @keyframes slideUp {
+            from {
+                opacity: 0;
+                transform: translateY(50px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* Dashboard header */
+        .dashboard-header {
+            text-align: center;
+            margin-bottom: 2.5rem;
+        }
+
+        .dashboard-header h1 {
+            font-size: 2.5rem;
+            font-weight: 800;
+            color: #1e293b;
+            margin-bottom: 0.5rem;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .dashboard-header p {
+            color: #64748b;
+            font-size: 1.1rem;
+            font-weight: 400;
+        }
+
+        /* Main content grid */
+        .main-content-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        /* Search section */
+        .search-section {
+            background: rgba(255, 255, 255, 0.95);
+            border: 2px solid rgba(226, 232, 240, 0.8);
+            border-radius: 20px;
+            padding: 1.5rem;
+            transition: all 0.3s ease;
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.1);
+        }
+
+        .search-section:hover {
+            border-color: rgba(102, 126, 234, 0.5);
+            box-shadow: 0 20px 40px rgba(102, 126, 234, 0.15);
+            transform: translateY(-2px);
+        }
+
+        .search-section h3 {
+            color: #374151;
+            margin-bottom: 1.5rem;
+            font-weight: 700;
+            font-size: 1.3rem;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .search-form {
+            display: flex;
+            flex-direction: column;
+            gap: 1.5rem;
+        }
+
+        .form-group {
+            flex: 1;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 0.75rem;
+            color: #374151;
+            font-weight: 600;
+            font-size: 1rem;
+        }
+
+        .form-group input {
+            width: 100%;
+            padding: 1rem 1.25rem;
+            border: 2px solid #e2e8f0;
+            border-radius: 12px;
+            font-size: 1rem;
+            transition: all 0.3s ease;
+            background: rgba(255, 255, 255, 0.9);
+            font-family: 'Inter', sans-serif;
+        }
+
+        .form-group input:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 4px rgba(102, 126, 234, 0.1);
+            background: white;
+        }
+
+        .search-btn {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            border: none;
+            color: white;
+            padding: 1rem 2rem;
+            border-radius: 12px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-family: 'Inter', sans-serif;
+            box-shadow: 0 8px 25px rgba(102, 126, 234, 0.3);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+        }
+
+        .search-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 15px 35px rgba(102, 126, 234, 0.4);
+        }
+
+        /* Profile section */
+        .profile-section {
+            margin-bottom: 0;
+        }
+
+        .profile-card {
+            background: rgba(255, 255, 255, 0.95);
+            border: 2px solid rgba(226, 232, 240, 0.8);
+            border-radius: 20px;
+            padding: 1.25rem;
+            transition: all 0.3s ease;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            text-align: center;
+            height: 100%;
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.1);
+        }
+
+        .profile-card:hover {
+            border-color: rgba(102, 126, 234, 0.5);
+            box-shadow: 0 20px 40px rgba(102, 126, 234, 0.15);
+            transform: translateY(-2px);
+        }
+
+        .profile-heading {
+            margin: 1rem 0;
+            color: #1e293b;
+            font-size: 1.1rem;
+            font-weight: 700;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            text-align: center;
+        }
+
+        .profile-details {
+            text-align: left;
+            width: 100%;
+        }
+
+        .avatar-wrapper {
+            position: relative;
+            margin-bottom: 0.75rem;
+        }
+
+        .avatar-placeholder {
+            width: 80px;
+            height: 80px;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 2rem;
+            margin: 0 auto;
+            box-shadow: 0 8px 25px rgba(102, 126, 234, 0.3);
+        }
+
+        .avatar-buttons {
+            display: flex;
+            gap: 0.5rem;
+            margin-top: 0.5rem;
+            justify-content: center;
+        }
+
+        .avatar-buttons button {
+            padding: 0.4rem 0.8rem;
+            border: 2px solid #667eea;
+            background: transparent;
+            color: #667eea;
+            border-radius: 6px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .avatar-buttons button:hover {
+            background: #667eea;
+            color: white;
+            transform: translateY(-2px);
+        }
+
+        .profile-info-display {
+            text-align: center;
+        }
+
+        .profile-info-display h3 {
+            margin: 0 0 0.75rem 0;
+            color: #1e293b;
+            font-size: 1.1rem;
+            font-weight: 700;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .profile-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0.4rem 0;
+            border-bottom: 1px solid #e2e8f0;
+        }
+
+        .profile-row:last-child {
+            border-bottom: none;
+        }
+
+        .profile-row .label {
+            font-weight: 600;
+            color: #374151;
+            font-size: 0.85rem;
+        }
+
+        .profile-row span:last-child {
+            color: #1e293b;
+            font-weight: 500;
+            font-size: 0.85rem;
+        }
+
+        /* Appointments section */
+        .appointments-section {
+            background: rgba(255, 255, 255, 0.8);
+            border: 2px solid rgba(226, 232, 240, 0.8);
+            border-radius: 16px;
+            padding: 2rem;
+            transition: all 0.3s ease;
+        }
+
+        .appointments-section:hover {
+            border-color: rgba(102, 126, 234, 0.5);
+            box-shadow: 0 20px 40px rgba(102, 126, 234, 0.15);
+        }
+
+        .section-header {
+            text-align: center;
+            margin-bottom: 2rem;
+        }
+
+        .section-header h2 {
+            font-size: 2rem;
+            font-weight: 700;
+            color: #1e293b;
+            margin-bottom: 0.5rem;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .section-header p {
+            color: #64748b;
+            font-size: 1rem;
+        }
+
+        /* Tab navigation */
+        .appointment-tabs {
+            display: flex;
+            gap: 0.5rem;
+            margin-bottom: 2rem;
+            border-bottom: 2px solid #e2e8f0;
+        }
+
+        .tab-button {
+            background: #f1f5f9;
+            color: #64748b;
+            border: none;
+            padding: 0.75rem 1.5rem;
+            border-radius: 8px 8px 0 0;
+            cursor: pointer;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            transition: all 0.3s ease;
+        }
+
+        .tab-button.active {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+            box-shadow: 0 8px 25px rgba(102, 126, 234, 0.3);
+        }
+
+        .tab-button:hover:not(.active) {
+            background: rgba(102, 126, 234, 0.1);
+            color: #667eea;
+        }
+
+        /* Appointments list */
+        .appointments-list {
+            display: grid;
+            gap: 1rem;
+            margin-top: 1.5rem;
+        }
+        
+        .appointment-card {
+            background: rgba(255, 255, 255, 0.9);
+            border: 2px solid rgba(226, 232, 240, 0.8);
+            border-radius: 16px;
+            padding: 1.5rem;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.05);
+            transition: all 0.3s ease;
+        }
+        
+        .appointment-card:hover {
+            box-shadow: 0 20px 40px rgba(102, 126, 234, 0.15);
+            transform: translateY(-4px);
+            border-color: rgba(102, 126, 234, 0.5);
+        }
+        
+        .appointment-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: start;
+            margin-bottom: 1rem;
+        }
+        
+        .appointment-info h3 {
+            margin: 0 0 0.25rem 0;
+            color: #1e293b;
+            font-size: 1.1rem;
+            font-weight: 600;
+        }
+        
+        .appointment-info p {
+            margin: 0;
+            color: #64748b;
+            font-size: 0.9rem;
+        }
+        
+        .appointment-status {
+            padding: 0.5rem 1rem;
+            border-radius: 20px;
+            font-size: 0.75rem;
+            font-weight: 600;
+        }
+        
+        .status-upcoming {
+            background: linear-gradient(135deg, #dcfce7, #bbf7d0);
+            color: #166534;
+        }
+        
+        .status-past {
+            background: linear-gradient(135deg, #f1f5f9, #e2e8f0);
+            color: #64748b;
+        }
+        
+        .appointment-details {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1rem;
+            margin-bottom: 1rem;
+        }
+        
+        .detail-item {
+            display: flex;
+            flex-direction: column;
+            gap: 0.25rem;
+        }
+        
+        .detail-label {
+            font-size: 0.75rem;
+            font-weight: 600;
+            color: #374151;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+        
+        .detail-value {
+            font-size: 0.9rem;
+            color: #1e293b;
+            font-weight: 500;
+        }
+        
+        .appointment-actions {
+            display: flex;
+            gap: 0.75rem;
+            margin-top: 1rem;
+        }
+        
+        .btn-reschedule {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+            border: none;
+            padding: 0.75rem 1.5rem;
+            border-radius: 8px;
+            font-size: 0.875rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 12px rgba(102, 126, 234, 0.3);
+        }
+        
+        .btn-reschedule:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(102, 126, 234, 0.4);
+        }
+        
+        .btn-cancel {
+            background: linear-gradient(135deg, #ef4444, #dc2626);
+            color: white;
+            border: none;
+            padding: 0.75rem 1.5rem;
+            border-radius: 8px;
+            font-size: 0.875rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 12px rgba(239, 68, 68, 0.3);
+        }
+        
+        .btn-cancel:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(239, 68, 68, 0.4);
+        }
+        
+        .btn-cancel:disabled {
+            background: #94a3b8;
+            cursor: not-allowed;
+            box-shadow: none;
+        }
+
+        .btn-chat {
+            background: linear-gradient(135deg, #10b981, #059669);
+            color: white;
+            border: none;
+            padding: 0.75rem 1.5rem;
+            border-radius: 8px;
+            font-size: 0.875rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 12px rgba(16, 185, 129, 0.3);
+        }
+        
+        .btn-chat:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(16, 185, 129, 0.4);
+        }
+
+        /* Book Appointment button styling */
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea, #764ba2) !important;
+            border: none !important;
+            color: white !important;
+            padding: 0.75rem 1.5rem !important;
+            border-radius: 8px !important;
+            font-size: 0.875rem !important;
+            font-weight: 600 !important;
+            cursor: pointer !important;
+            transition: all 0.3s ease !important;
+            box-shadow: 0 4px 12px rgba(102, 126, 234, 0.3) !important;
+            display: flex !important;
+            align-items: center !important;
+            gap: 0.5rem !important;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px) !important;
+            box-shadow: 0 8px 20px rgba(102, 126, 234, 0.4) !important;
+        }
+
+        /* Search tags styling */
+        .search-tag {
+            background: #f1f5f9 !important;
+            color: #475569 !important;
+            padding: 0.5rem 1rem !important;
+            border-radius: 20px !important;
+            cursor: pointer !important;
+            transition: all 0.2s !important;
+            font-size: 0.875rem !important;
+            border: 1px solid #e2e8f0 !important;
+        }
+
+        .search-tag:hover {
+            background: linear-gradient(135deg, #667eea, #764ba2) !important;
+            color: white !important;
+            border-color: #667eea !important;
+        }
+        
+        /* Modal styling */
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 2000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0,0,0,0.5);
+            backdrop-filter: blur(5px);
+        }
+        
+        .modal-content {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(20px);
+            margin: 5% auto;
+            padding: 2rem;
+            border-radius: 16px;
+            width: 90%;
+            max-width: 500px;
+            position: relative;
+            box-shadow: 0 25px 50px rgba(0, 0, 0, 0.15);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+        }
+        
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.5rem;
+        }
+        
+        .modal-header h3 {
+            margin: 0;
+            color: #1e293b;
+            font-weight: 600;
+        }
+        
+        .close {
+            color: #64748b;
+            font-size: 1.5rem;
+            font-weight: bold;
+            cursor: pointer;
+            transition: color 0.3s ease;
+        }
+        
+        .close:hover {
+            color: #667eea;
+        }
+        
+        .modal-actions {
+            display: flex;
+            gap: 0.75rem;
+            justify-content: flex-end;
+            margin-top: 1.5rem;
+        }
+        
+        .empty-state {
+            text-align: center;
+            padding: 3rem 1rem;
+            color: #64748b;
+        }
+        
+        .empty-state i {
+            font-size: 3rem;
+            margin-bottom: 1rem;
+            opacity: 0.5;
+            color: #667eea;
+        }
+        
+        .loading-state {
+            text-align: center;
+            padding: 2rem;
+            color: #64748b;
+        }
+        
+        .loading-state i {
+            font-size: 2rem;
+            margin-bottom: 1rem;
+            animation: spin 1s linear infinite;
+            color: #667eea;
+        }
+        
+        @keyframes spin {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+
+        /* Floating AI Icon */
+        .floating-ai-icon {
+            position: fixed;
+            bottom: 60px;
+            right: 30px;
+            width: 70px;
+            height: 70px;
+            background: white;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            z-index: 1000;
+            box-shadow: 
+                0 8px 25px rgba(102, 126, 234, 0.4),
+                0 0 0 0 rgba(255, 255, 255, 0.7);
+            animation: 
+                floatPulse 3s ease-in-out infinite,
+                floatBounce 2s ease-in-out infinite,
+                friendlyWiggle 4s ease-in-out infinite;
+            transition: all 0.3s ease;
+            border: 3px solid rgba(102, 126, 234, 0.2);
+        }
+
+        .floating-ai-icon:hover {
+            transform: scale(1.15) rotate(5deg);
+            box-shadow: 
+                0 12px 35px rgba(102, 126, 234, 0.6),
+                0 0 0 10px rgba(255, 255, 255, 0.2);
+            border-color: rgba(102, 126, 234, 0.4);
+            animation-play-state: paused;
+        }
+
+        .floating-ai-icon::before {
+            content: '';
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            border-radius: 50%;
+            background: white;
+            opacity: 0.5;
+            animation: ripple 2s ease-out infinite;
+        }
+
+        .floating-ai-icon::after {
+            content: '';
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            border-radius: 50%;
+            background: white;
+            opacity: 0.3;
+            animation: ripple 2s ease-out infinite 0.5s;
+        }
+
+        @keyframes floatPulse {
+            0%, 100% {
+                box-shadow: 
+                    0 8px 25px rgba(102, 126, 234, 0.4),
+                    0 0 0 0 rgba(255, 255, 255, 0.7);
+            }
+            50% {
+                box-shadow: 
+                    0 8px 25px rgba(102, 126, 234, 0.6),
+                    0 0 0 10px rgba(255, 255, 255, 0);
+            }
+        }
+
+        @keyframes floatBounce {
+            0%, 100% {
+                transform: translateY(0) rotate(0deg);
+            }
+            25% {
+                transform: translateY(-8px) rotate(-2deg);
+            }
+            50% {
+                transform: translateY(-12px) rotate(0deg);
+            }
+            75% {
+                transform: translateY(-8px) rotate(2deg);
+            }
+        }
+
+        @keyframes friendlyWiggle {
+            0%, 100% {
+                transform: rotate(0deg);
+            }
+            25% {
+                transform: rotate(-3deg);
+            }
+            50% {
+                transform: rotate(0deg);
+            }
+            75% {
+                transform: rotate(3deg);
+            }
+        }
+
+        @keyframes ripple {
+            0% {
+                transform: scale(1);
+                opacity: 0.5;
+            }
+            100% {
+                transform: scale(1.5);
+                opacity: 0;
+            }
+        }
+
+        .floating-ai-icon i {
+            font-size: 2rem;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            z-index: 1;
+            animation: iconDance 3s ease-in-out infinite;
+            filter: drop-shadow(0 2px 4px rgba(102, 126, 234, 0.3));
+        }
+
+        @keyframes iconDance {
+            0%, 100% {
+                transform: scale(1) rotate(0deg);
+            }
+            25% {
+                transform: scale(1.1) rotate(-5deg);
+            }
+            50% {
+                transform: scale(1.15) rotate(0deg);
+            }
+            75% {
+                transform: scale(1.1) rotate(5deg);
+            }
+        }
+
+        .floating-ai-tooltip {
+            position: absolute;
+            bottom: 85px;
+            right: 0;
+            background: rgba(30, 41, 59, 0.95);
+            color: white;
+            padding: 0.75rem 1rem;
+            border-radius: 12px;
+            font-size: 0.875rem;
+            font-weight: 600;
+            white-space: nowrap;
+            opacity: 0;
+            pointer-events: none;
+            transform: translateY(10px);
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+        }
+
+        .floating-ai-tooltip::after {
+            content: '';
+            position: absolute;
+            bottom: -6px;
+            right: 20px;
+            width: 0;
+            height: 0;
+            border-left: 6px solid transparent;
+            border-right: 6px solid transparent;
+            border-top: 6px solid rgba(30, 41, 59, 0.95);
+        }
+
+        .floating-ai-icon:hover .floating-ai-tooltip {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        /* Responsive design */
+        @media (max-width: 768px) {
+            .main-container {
+                padding: 100px 1rem 1rem;
+            }
+
+            .dashboard-card {
+                padding: 1.5rem;
+            }
+
+            .main-content-grid {
+                grid-template-columns: 1fr;
+                gap: 1.5rem;
+            }
+
+            .profile-card {
+                flex-direction: column;
+                text-align: center;
+                gap: 1rem;
+            }
+
+            .profile-right {
+                text-align: center;
+            }
+
+            .profile-info-display {
+                text-align: center;
+            }
+
+            .search-form {
+                flex-direction: column;
+                gap: 1rem;
+            }
+
+            .dashboard-header h1 {
+                font-size: 2rem;
+            }
+
+            .header {
+                padding: 1rem;
+            }
+
+            .floating-ai-icon {
+                width: 60px;
+                height: 60px;
+                bottom: 50px;
+                right: 20px;
+            }
+
+            .floating-ai-icon i {
+                font-size: 1.5rem;
+            }
+
+            .floating-ai-tooltip {
+                font-size: 0.75rem;
+                padding: 0.5rem 0.75rem;
+                bottom: 75px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Floating Particles -->
+    <div class="particles">
+        <div class="particle"></div>
+        <div class="particle"></div>
+        <div class="particle"></div>
+        <div class="particle"></div>
+        <div class="particle"></div>
+        <div class="particle"></div>
+        <div class="particle"></div>
+        <div class="particle"></div>
+        <div class="particle"></div>
+    </div>
+
+    <!-- Navigation Header -->
+    <header class="header">
+        <nav class="nav">
+            <div class="nav-brand">
+                <div class="hamburger-menu">
+                    <div class="hamburger-toggle" id="leftHamburgerToggle">
+                        <span></span>
+                        <span></span>
+                        <span></span>
+                    </div>
+                    <div class="hamburger-nav" id="leftHamburgerNav">
+                        <ul class="hamburger-links">
+                            <li><a href="patient-account.html"><i class="fas fa-id-card"></i> Account</a></li>
+                            <li><a href="add-records.html"><i class="fas fa-file-medical"></i> Add Records</a></li>
+                            <li><a href="payment-dashboard.html"><i class="fas fa-credit-card"></i> Payment Dashboard</a></li>
+                            <li><a href="#checkup" onclick="navigateToSection('checkup'); return false;"><i class="fas fa-calendar-check"></i> My Appointments</a></li>
+                            <li><a href="#prescriptions" onclick="navigateToSection('prescriptions'); return false;"><i class="fas fa-prescription"></i> My Prescriptions</a></li>
+                            <li><a href="#settings" onclick="navigateToSection('settings'); return false;"><i class="fas fa-cog"></i> Settings</a></li>
+                        </ul>
+                    </div>
+                </div>
+                <a href="patient.html">
+                    <i class="fas fa-heartbeat"></i>
+                    <span>HealthSync</span>
+                </a>
+            </div>
+        </nav>
+    </header>
+
+    <!-- Floating AI Icon -->
+    <a href="symptom-checker.html" class="floating-ai-icon" title="Ask AI - Symptom Checker">
+        <i class="fas fa-robot"></i>
+        <span class="floating-ai-tooltip">Ask AI - Symptom Checker</span>
+    </a>
+
+    <!-- Main Container -->
+    <div class="main-container">
+        <div class="dashboard-card">
+            <!-- Dashboard Header -->
+            <div class="dashboard-header">
+                <h1>Welcome Back!</h1>
+                <p>Manage your health journey with ease</p>
+            </div>
+
+            <!-- Main Dashboard Section -->
+            <section id="account" class="section" style="display: block;">
+                <!-- Search and Profile Section -->
+                <div class="main-content-grid">
+                    <!-- Search Section -->
+                    <div class="search-section">
+                        <h3><i class="fas fa-search"></i> Find a Doctor</h3>
+                        <div class="search-form">
+                            <div class="form-group">
+                                <label for="doctorSearch">Search for a doctor</label>
+                                <input type="text" id="doctorSearch" placeholder="e.g., heart dehradun, cardiologist mumbai">
+                            </div>
+                            <button class="search-btn" id="searchBtn">
+                                <i class="fas fa-search"></i>
+                                Search
+                            </button>
+                        </div>
+                        <div id="searchResults"></div>
+                    </div>
+
+                   <!-- Profile Section -->
+                   <div class="profile-section">
+                       <div class="profile-card">
+                           <!-- Profile Picture -->
+                           <div class="avatar-wrapper">
+                               <img id="patientAvatar" alt="Profile" src="" style="display:none;" />
+                               <div id="avatarPlaceholder" class="avatar-placeholder"><i class="fas fa-user"></i></div>
+                               <input type="file" id="avatarInput" accept="image/*" style="display:none;" />
+                               <div class="avatar-buttons">
+                                   <button id="changeAvatarBtn" class="btn btn-outline">Change photo</button>
+                                   <button id="removeAvatarBtn" class="btn btn-outline" style="display:none;">Remove photo</button>
+                               </div>
+                           </div>
+                           
+                           <!-- Profile Information Heading -->
+                           <h3 class="profile-heading">Profile Information</h3>
+                           
+                           <!-- Profile Details -->
+                           <div class="profile-details">
+                               <div class="profile-row"><span class="label">Name</span><span id="patientName">-</span></div>
+                               <div class="profile-row"><span class="label">Email</span><span id="patientEmail">-</span></div>
+                               <div class="profile-row"><span class="label">Phone</span><span id="patientPhone">-</span></div>
+                               <div class="profile-row" id="patientDobRow" style="display:none;"><span class="label">Date of Birth</span><span id="patientDob">-</span></div>
+                               <div class="profile-row" id="patientAgeRow" style="display:none;"><span class="label">Age</span><span id="patientAge">-</span></div>
+                               <div class="profile-row" id="patientGenderRow" style="display:none;"><span class="label">Gender</span><span id="patientGender">-</span></div>
+                           </div>
+                       </div>
+                   </div>
+                </div>
+            </section>
+
+            <!-- Settings Section -->
+            <section id="settings" class="section" style="display: none;">
+                <div class="settings-section">
+                    <div class="section-header">
+                        <h2><i class="fas fa-cog"></i> Settings</h2>
+                        <p>Manage your account settings and preferences</p>
+                    </div>
+                    
+                    <div class="settings-content">
+                        <div class="settings-card">
+                            <div class="settings-item">
+                                <div class="settings-item-header">
+                                    <div class="settings-item-icon">
+                                        <i class="fas fa-user-circle"></i>
+                                    </div>
+                                    <div class="settings-item-info">
+                                        <h3>Account Management</h3>
+                                        <p>Update your profile and account information</p>
+                                    </div>
+                                </div>
+                                <a href="patient-account.html" class="settings-action-btn">
+                                    <i class="fas fa-arrow-right"></i>
+                                </a>
+                            </div>
+                            
+                            <div class="settings-item">
+                                <div class="settings-item-header">
+                                    <div class="settings-item-icon">
+                                        <i class="fas fa-shield-alt"></i>
+                                    </div>
+                                    <div class="settings-item-info">
+                                        <h3>Privacy & Security</h3>
+                                        <p>Manage your privacy settings and security</p>
+                                    </div>
+                                </div>
+                                <button class="settings-action-btn" onclick="alert('Privacy settings coming soon!')">
+                                    <i class="fas fa-arrow-right"></i>
+                                </button>
+                            </div>
+                            
+                            <div class="settings-item">
+                                <div class="settings-item-header">
+                                    <div class="settings-item-icon">
+                                        <i class="fas fa-bell"></i>
+                                    </div>
+                                    <div class="settings-item-info">
+                                        <h3>Notifications</h3>
+                                        <p>Configure your notification preferences</p>
+                                    </div>
+                                </div>
+                                <button class="settings-action-btn" onclick="alert('Notification settings coming soon!')">
+                                    <i class="fas fa-arrow-right"></i>
+                                </button>
+                            </div>
+                            
+                            <div class="settings-item logout-item">
+                                <div class="settings-item-header">
+                                    <div class="settings-item-icon logout-icon">
+                                        <i class="fas fa-sign-out-alt"></i>
+                                    </div>
+                                    <div class="settings-item-info">
+                                        <h3>Log Out</h3>
+                                        <p>Sign out of your account</p>
+                                    </div>
+                                </div>
+                                <button class="settings-action-btn logout-btn" onclick="logout()">
+                                    <i class="fas fa-sign-out-alt"></i>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Checkup Timetable Section -->
+            <section id="checkup" class="section" style="display: none;">
+                <div class="appointments-section">
+                    <div class="section-header">
+                        <h2><i class="fas fa-calendar-check"></i> My Appointments</h2>
+                        <p>View, reschedule, or cancel your appointments</p>
+                    </div>
+                    
+                    <!-- Tab Navigation -->
+                    <div class="appointment-tabs">
+                        <button id="upcomingTab" class="tab-button active" onclick="showAppointmentTab('upcoming')">
+                            <i class="fas fa-clock"></i> Upcoming
+                        </button>
+                        <button id="previousTab" class="tab-button" onclick="showAppointmentTab('previous')">
+                            <i class="fas fa-history"></i> Previous
+                        </button>
+                    </div>
+
+                    <!-- Upcoming Appointments Section -->
+                    <div id="upcomingSection" class="appointments-section" style="display: block;">
+                        <div id="upcomingAppointments" class="appointments-list">
+                            <!-- Upcoming appointments will be loaded here -->
+                        </div>
+                    </div>
+
+                    <!-- Previous Appointments Section -->
+                    <div id="previousSection" class="appointments-section" style="display: none;">
+                        <div id="previousAppointments" class="appointments-list">
+                            <!-- Previous appointments will be loaded here -->
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Prescriptions Section -->
+            <section id="prescriptions" class="section" style="display: none;">
+                <div class="appointments-section">
+                    <div class="section-header">
+                        <h2><i class="fas fa-prescription"></i> My Prescriptions</h2>
+                        <p>View all your prescriptions from previous appointments</p>
+                    </div>
+                    
+                    <div id="prescriptionsList" class="appointments-list">
+                        <!-- Prescriptions will be loaded here -->
+                    </div>
+                </div>
+            </section>
+        </div>
+    </div>
+
+    <!-- Reschedule Modal -->
+    <div id="rescheduleModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>Reschedule Appointment</h3>
+                <span class="close" onclick="closeRescheduleModal()">&times;</span>
+            </div>
+            <form id="rescheduleForm">
+                <div class="form-group">
+                    <label for="rescheduleDate">New Date</label>
+                    <input type="date" id="rescheduleDate" required>
+                </div>
+                <div class="form-group">
+                    <label for="rescheduleTime">New Time</label>
+                    <select id="rescheduleTime" required>
+                        <option value="">Select time</option>
+                    </select>
+                </div>
+                <div class="modal-actions">
+                    <button type="button" class="btn btn-outline" onclick="closeRescheduleModal()">Cancel</button>
+                    <button type="button" class="btn btn-primary" onclick="submitReschedule()">Reschedule</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Rating Modal -->
+    <div id="ratingModal" class="modal">
+        <div class="modal-content" style="max-width: 500px;">
+            <div class="modal-header">
+                <h3>Rate & Review Doctor</h3>
+                <span class="close" onclick="closeRatingModal()">&times;</span>
+            </div>
+            <form id="ratingForm">
+                <div class="form-group" style="text-align: center; margin: 1.5rem 0;">
+                    <label style="display: block; margin-bottom: 1rem; font-weight: 600; color: #1e293b;">Your Rating</label>
+                    <div class="star-rating" style="display: flex; justify-content: center; gap: 0.5rem; font-size: 2rem;">
+                        <i class="fas fa-star star-icon" data-rating="1" style="color: #e2e8f0; cursor: pointer; transition: all 0.2s;"></i>
+                        <i class="fas fa-star star-icon" data-rating="2" style="color: #e2e8f0; cursor: pointer; transition: all 0.2s;"></i>
+                        <i class="fas fa-star star-icon" data-rating="3" style="color: #e2e8f0; cursor: pointer; transition: all 0.2s;"></i>
+                        <i class="fas fa-star star-icon" data-rating="4" style="color: #e2e8f0; cursor: pointer; transition: all 0.2s;"></i>
+                        <i class="fas fa-star star-icon" data-rating="5" style="color: #e2e8f0; cursor: pointer; transition: all 0.2s;"></i>
+                    </div>
+                    <input type="hidden" id="selectedRating" value="0" required>
+                </div>
+                <div class="form-group">
+                    <label for="reviewText">Write a Review (Optional)</label>
+                    <textarea id="reviewText" rows="4" placeholder="Share your experience..." maxlength="1000" style="width: 100%; padding: 0.75rem; border: 1px solid #e2e8f0; border-radius: 6px; font-family: inherit; resize: vertical;"></textarea>
+                    <small style="color: #64748b; font-size: 0.75rem;">Maximum 1000 characters</small>
+                </div>
+                <div class="modal-actions">
+                    <button type="button" class="btn btn-outline" onclick="closeRatingModal()">Cancel</button>
+                    <button type="button" class="btn btn-primary" onclick="submitRating()">Submit Rating</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script src="patient.js"></script>
+    <script src="back-button.js"></script>
+</body>
+</html>

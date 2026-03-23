@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Book Appointment - HealthSync</title>
+    <link rel="stylesheet" href="styles.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+</head>
+<body>
+    <header class="header">
+        <nav class="nav">
+            <div class="nav-brand">
+                <a href="index.html" style="text-decoration: none; color: inherit; display: flex; align-items: center; gap: 0.5rem;">
+                    <i class="fas fa-heartbeat"></i>
+                    <span class="brand-name">HealthSync</span>
+                </a>
+            </div>
+            <div class="nav-menu">
+                <a href="patient.html" class="btn btn-outline">
+                    <i class="fas fa-arrow-left"></i>
+                    Back to Dashboard
+                </a>
+            </div>
+        </nav>
+    </header>
+
+    <main style="padding-top: 90px;">
+        <section class="container">
+            <div class="auth-card" style="max-width: 600px; margin: 0 auto;">
+                <div class="auth-header">
+                    <h1>Book Appointment</h1>
+                    <p id="doctorInfo">Loading doctor information...</p>
+                </div>
+                
+                <form id="appointmentForm">
+                    <div class="form-group">
+                        <label for="appointmentDate">Select Date</label>
+                        <input type="date" id="appointmentDate" name="date" required>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="appointmentTime">Select Time</label>
+                        <div id="timeSlots" style="display: grid; grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); gap: 0.5rem; margin-top: 0.5rem;">
+                            <p style="color: #64748b; text-align: center; grid-column: 1 / -1;">Select a date first to see available time slots</p>
+                        </div>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label>Appointment Type</label>
+                        <div class="appointment-type-container">
+                            <label class="appointment-type-option in-person">
+                                <input type="radio" name="appointmentType" value="in_person" checked>
+                                <i class="fas fa-user-md"></i>
+                                <span>In-Person</span>
+                            </label>
+                            <label class="appointment-type-option online">
+                                <input type="radio" name="appointmentType" value="online">
+                                <i class="fas fa-video"></i>
+                                <span>Online</span>
+                            </label>
+                        </div>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="appointmentReason">Reason for Visit (Optional)</label>
+                        <textarea id="appointmentReason" name="reason" rows="3" placeholder="Please describe the reason for your appointment..."></textarea>
+                    </div>
+                    
+                    <button type="submit" class="btn btn-primary btn-full" id="submitBtn" disabled>
+                        <i class="fas fa-calendar-check"></i>
+                        Book Appointment
+                    </button>
+                </form>
+                
+                <div id="successMessage" style="display: none; text-align: center; padding: 2rem; background: #f0f9ff; border-radius: 8px; margin-top: 1rem;">
+                    <i class="fas fa-check-circle" style="font-size: 3rem; color: #10b981; margin-bottom: 1rem;"></i>
+                    <h3 style="color: #10b981; margin-bottom: 0.5rem;">Appointment Booked Successfully!</h3>
+                    <p style="color: #64748b; margin-bottom: 1rem;">Your appointment has been confirmed. You will receive a notification.</p>
+                    <a href="patient.html" class="btn btn-primary">
+                        <i class="fas fa-home"></i>
+                        Back to Dashboard
+                    </a>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <script src="book-appointment.js"></script>
+    <script src="back-button.js"></script>
+</body>
+</html>

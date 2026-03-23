@@ -1,0 +1,511 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Symptom Checker - HealthSync</title>
+    <link rel="stylesheet" href="styles.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 100px 1rem 2rem;
+        }
+
+        .header {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(20px);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.2);
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+            z-index: 1000;
+            padding: 0.25rem 2rem;
+        }
+
+        .nav {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .nav-brand a {
+            display: flex;
+            align-items: center;
+            gap: 0.4rem;
+            text-decoration: none;
+            color: #1e293b;
+            font-weight: 700;
+            font-size: 1rem;
+        }
+
+        .nav-brand i {
+            color: #667eea;
+            font-size: 1.2rem;
+        }
+
+        .back-btn {
+            background: rgba(255, 255, 255, 0.2);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            color: white;
+            padding: 0.5rem 1rem;
+            border-radius: 8px;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            font-size: 0.9rem;
+            transition: all 0.3s ease;
+        }
+
+        .back-btn:hover {
+            background: rgba(255, 255, 255, 0.3);
+        }
+
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+        }
+
+        .symptom-card {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(20px);
+            border-radius: 24px;
+            padding: 2.5rem;
+            box-shadow: 0 25px 50px rgba(0, 0, 0, 0.15);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            margin-bottom: 2rem;
+        }
+
+        .page-header {
+            text-align: center;
+            margin-bottom: 2rem;
+        }
+
+        .page-header h1 {
+            font-size: 2.5rem;
+            font-weight: 800;
+            color: #1e293b;
+            margin-bottom: 0.5rem;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .page-header p {
+            color: #64748b;
+            font-size: 1.1rem;
+        }
+
+        .ai-icon {
+            width: 80px;
+            height: 80px;
+            margin: 0 auto 1.5rem;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 2.5rem;
+            box-shadow: 0 8px 25px rgba(102, 126, 234, 0.3);
+        }
+
+        .form-group {
+            margin-bottom: 1.5rem;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 0.5rem;
+            color: #374151;
+            font-weight: 600;
+            font-size: 1rem;
+        }
+
+        .form-group textarea {
+            width: 100%;
+            padding: 1rem;
+            border: 2px solid #e2e8f0;
+            border-radius: 12px;
+            font-size: 1rem;
+            font-family: 'Inter', sans-serif;
+            resize: vertical;
+            min-height: 120px;
+            transition: all 0.3s ease;
+        }
+
+        .form-group textarea:focus {
+            outline: none;
+            border-color: #3b82f6;
+            box-shadow: 0 0 0 4px rgba(59, 130, 246, 0.1);
+        }
+
+        .symptom-tags {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.5rem;
+            margin-top: 0.5rem;
+        }
+
+        .symptom-tag {
+            background: #f1f5f9;
+            color: #475569;
+            padding: 0.5rem 1rem;
+            border-radius: 20px;
+            cursor: pointer;
+            transition: all 0.2s;
+            font-size: 0.875rem;
+            border: 1px solid #e2e8f0;
+        }
+
+        .symptom-tag:hover {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+            border-color: #667eea;
+        }
+
+        .symptom-tag.active {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+            border-color: #667eea;
+        }
+
+        .analyze-btn {
+            width: 100%;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            border: none;
+            color: white;
+            padding: 1.25rem 2rem;
+            border-radius: 12px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-family: 'Inter', sans-serif;
+            box-shadow: 0 8px 25px rgba(102, 126, 234, 0.3);
+            margin-top: 1rem;
+        }
+
+        .analyze-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 15px 35px rgba(102, 126, 234, 0.4);
+        }
+
+        .analyze-btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .analyze-btn.loading {
+            pointer-events: none;
+        }
+
+        .analyze-btn.loading i {
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+
+        .result-section {
+            display: none;
+            margin-top: 2rem;
+            padding-top: 2rem;
+            border-top: 2px solid #e2e8f0;
+        }
+
+        .result-section.show {
+            display: block;
+            animation: slideDown 0.5s ease-out;
+        }
+
+        @keyframes slideDown {
+            from {
+                opacity: 0;
+                transform: translateY(-20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .prediction-card {
+            background: linear-gradient(135deg, #f0f9ff, #e0f2fe);
+            border: 1px solid #bae6fd;
+            border-radius: 12px;
+            padding: 1.5rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .prediction-card h3 {
+            color: #0369a1;
+            margin-bottom: 1rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .prediction-card p {
+            color: #0c4a6e;
+            line-height: 1.6;
+        }
+
+        .doctors-section {
+            margin-top: 2rem;
+        }
+
+        .doctors-section h3 {
+            color: #1e293b;
+            margin-bottom: 1rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .doctor-card {
+            background: white;
+            border: 1px solid #e2e8f0;
+            border-radius: 12px;
+            padding: 1.5rem;
+            margin-bottom: 1rem;
+            transition: all 0.3s ease;
+        }
+
+        .doctor-card:hover {
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.1);
+            transform: translateY(-2px);
+        }
+
+        .doctor-name {
+            font-size: 1.2rem;
+            font-weight: 600;
+            color: #1e293b;
+            margin-bottom: 0.5rem;
+        }
+
+        .doctor-specialty {
+            color: #667eea;
+            font-weight: 500;
+            margin-bottom: 0.5rem;
+        }
+
+        .doctor-info {
+            color: #64748b;
+            font-size: 0.9rem;
+            margin-bottom: 1rem;
+        }
+
+        .book-btn {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+            border: none;
+            padding: 0.75rem 1.5rem;
+            border-radius: 8px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .book-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(102, 126, 234, 0.3);
+        }
+
+        .message {
+            padding: 1rem 1.25rem;
+            border-radius: 12px;
+            margin-bottom: 1.5rem;
+            font-size: 0.9rem;
+            display: none;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .message.show {
+            display: flex;
+        }
+
+        .error-message {
+            background: linear-gradient(135deg, #fee2e2, #fecaca);
+            border: 1px solid #fca5a5;
+            color: #dc2626;
+        }
+
+        .info-message {
+            background: #f8f9fa;
+            border: 1px solid #e2e8f0;
+            color: #64748b;
+        }
+
+        @media (max-width: 768px) {
+            .symptom-card {
+                padding: 1.5rem;
+            }
+
+            .page-header h1 {
+                font-size: 2rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Navigation Header -->
+    <header class="header">
+        <nav class="nav">
+            <div class="nav-brand">
+                <a href="patient.html">
+                    <i class="fas fa-heartbeat"></i>
+                    <span>HealthSync</span>
+                </a>
+            </div>
+            <a href="patient.html" class="back-btn">
+                <i class="fas fa-arrow-left"></i>
+                Back to Dashboard
+            </a>
+        </nav>
+    </header>
+
+    <!-- Main Container -->
+    <div class="container">
+        <div class="symptom-card">
+            <!-- Page Header -->
+            <div class="page-header">
+                <div class="ai-icon">
+                    <i class="fas fa-robot"></i>
+                </div>
+                <h1>AI Symptom Checker</h1>
+                <p>Describe your symptoms and get AI-powered health recommendations</p>
+            </div>
+
+            <!-- Error/Info Messages -->
+            <div class="message error-message" id="errorMessage">
+                <i class="fas fa-exclamation-circle"></i>
+                <span id="errorText"></span>
+            </div>
+
+            <div class="message info-message" id="infoMessage">
+                <i class="fas fa-info-circle"></i>
+                <span>This is not a substitute for professional medical advice. Please consult a doctor for serious symptoms.</span>
+            </div>
+
+            <!-- Symptom Input Form -->
+            <form id="symptomForm">
+                <div class="form-group">
+                    <label for="symptoms">Describe your symptoms</label>
+                    <textarea 
+                        id="symptoms" 
+                        name="symptoms" 
+                        placeholder="Example: I have been experiencing a persistent cough, fever, and chest pain for the past 3 days..."
+                        required
+                    ></textarea>
+                </div>
+
+                <div class="form-group">
+                    <label>Quick select common symptoms (optional)</label>
+                    <div class="symptom-tags" id="symptomTags">
+                        <!-- Respiratory -->
+                        <span class="symptom-tag" data-symptom="cold">Cold</span>
+                        <span class="symptom-tag" data-symptom="cough">Cough</span>
+                        <span class="symptom-tag" data-symptom="breathing problem">Breathing Problem</span>
+                        <span class="symptom-tag" data-symptom="chest pain">Chest Pain</span>
+                        <span class="symptom-tag" data-symptom="wheezing">Wheezing</span>
+                        <!-- Fever & Infection -->
+                        <span class="symptom-tag" data-symptom="fever">Fever</span>
+                        <span class="symptom-tag" data-symptom="chills">Chills</span>
+                        <span class="symptom-tag" data-symptom="infection">Infection</span>
+                        <!-- Neurological -->
+                        <span class="symptom-tag" data-symptom="headache">Headache</span>
+                        <span class="symptom-tag" data-symptom="migraine">Migraine</span>
+                        <span class="symptom-tag" data-symptom="dizziness">Dizziness</span>
+                        <span class="symptom-tag" data-symptom="vertigo">Vertigo</span>
+                        <!-- Digestive -->
+                        <span class="symptom-tag" data-symptom="stomach pain">Stomach Pain</span>
+                        <span class="symptom-tag" data-symptom="nausea">Nausea</span>
+                        <span class="symptom-tag" data-symptom="vomiting">Vomiting</span>
+                        <span class="symptom-tag" data-symptom="diarrhea">Diarrhea</span>
+                        <span class="symptom-tag" data-symptom="constipation">Constipation</span>
+                        <!-- Musculoskeletal -->
+                        <span class="symptom-tag" data-symptom="joint pain">Joint Pain</span>
+                        <span class="symptom-tag" data-symptom="arthritis">Arthritis</span>
+                        <span class="symptom-tag" data-symptom="back pain">Back Pain</span>
+                        <span class="symptom-tag" data-symptom="neck pain">Neck Pain</span>
+                        <!-- Skin -->
+                        <span class="symptom-tag" data-symptom="skin rash">Skin Rash</span>
+                        <span class="symptom-tag" data-symptom="hives">Hives</span>
+                        <span class="symptom-tag" data-symptom="wound">Wound</span>
+                        <!-- Eye & Ear -->
+                        <span class="symptom-tag" data-symptom="eye problem">Eye Problem</span>
+                        <span class="symptom-tag" data-symptom="blurred vision">Blurred Vision</span>
+                        <span class="symptom-tag" data-symptom="ear pain">Ear Pain</span>
+                        <span class="symptom-tag" data-symptom="hearing loss">Hearing Loss</span>
+                        <!-- Urinary -->
+                        <span class="symptom-tag" data-symptom="urinary problem">Urinary Problem</span>
+                        <span class="symptom-tag" data-symptom="uti">UTI</span>
+                        <!-- Heart -->
+                        <span class="symptom-tag" data-symptom="heart problem">Heart Problem</span>
+                        <span class="symptom-tag" data-symptom="palpitations">Palpitations</span>
+                        <!-- Mental Health -->
+                        <span class="symptom-tag" data-symptom="anxiety">Anxiety</span>
+                        <span class="symptom-tag" data-symptom="depression">Depression</span>
+                        <span class="symptom-tag" data-symptom="stress">Stress</span>
+                        <!-- General -->
+                        <span class="symptom-tag" data-symptom="fatigue">Fatigue</span>
+                        <span class="symptom-tag" data-symptom="tired">Tired</span>
+                        <span class="symptom-tag" data-symptom="sleep problem">Sleep Problem</span>
+                        <span class="symptom-tag" data-symptom="insomnia">Insomnia</span>
+                        <!-- Allergies -->
+                        <span class="symptom-tag" data-symptom="allergy">Allergy</span>
+                        <span class="symptom-tag" data-symptom="allergic reaction">Allergic Reaction</span>
+                        <!-- Gender Specific -->
+                        <span class="symptom-tag" data-symptom="women health">Women's Health</span>
+                        <span class="symptom-tag" data-symptom="men health">Men's Health</span>
+                        <!-- Diabetes -->
+                        <span class="symptom-tag" data-symptom="diabetes">Diabetes</span>
+                    </div>
+                </div>
+
+                <button type="submit" class="analyze-btn" id="analyzeBtn">
+                    <i class="fas fa-brain"></i>
+                    Analyze Symptoms
+                </button>
+            </form>
+
+            <!-- Results Section -->
+            <div class="result-section" id="resultSection">
+                <div class="prediction-card" id="predictionCard">
+                    <h3><i class="fas fa-lightbulb"></i> AI Analysis</h3>
+                    <p id="predictionText"></p>
+                </div>
+
+                <div class="doctors-section" id="doctorsSection">
+                    <h3><i class="fas fa-user-md"></i> Recommended Doctors</h3>
+                    <div id="doctorsList"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="symptom-checker.js"></script>
+    <script src="back-button.js"></script>
+</body>
+</html>
+
