@@ -3,6 +3,8 @@ document.addEventListener('DOMContentLoaded', function() {
     const urlParams = new URLSearchParams(window.location.search);
     let email = urlParams.get('email') || localStorage.getItem('signupEmail');
     const profileType = localStorage.getItem('signupProfileType') || 'patient';
+    const signupData = JSON.parse(localStorage.getItem('signupData') || '{}');
+    const API_BASE_URL = window.API_BASE_URL || 'http://localhost:3001';
 
     // If no email found, redirect to signup
     if (!email) {
@@ -32,10 +34,13 @@ document.addEventListener('DOMContentLoaded', function() {
 
     let timerInterval = null;
     let timeRemaining = 600; // 10 minutes in seconds
+    let resendCooldown = 60; // 60-second cooldown after OTP send
+    let resendCooldownInterval = null;
     let canResend = false;
 
-    // Initialize timer
+    // Initialize timer and resend cooldown
     startTimer();
+    startResendCooldown();
 
     // Focus first input on load
     otpInputs[0].focus();
@@ -157,12 +162,45 @@ document.addEventListener('DOMContentLoaded', function() {
                 timerElement.textContent = 'Code expired';
                 timerElement.classList.add('expired');
                 canResend = true;
-                resendLink.classList.remove('disabled');
+                updateResendLinkState();
                 showMessage('The verification code has expired. Please request a new one.', 'error');
             } else if (timeRemaining <= 60) {
                 timerElement.classList.add('warning');
             }
         }, 1000);
+    }
+
+    function startResendCooldown() {
+        updateResendLinkState();
+        if (resendCooldownInterval) {
+            clearInterval(resendCooldownInterval);
+        }
+
+        resendCooldownInterval = setInterval(() => {
+            resendCooldown--;
+            updateResendLinkState();
+
+            if (resendCooldown <= 0) {
+                clearInterval(resendCooldownInterval);
+                updateResendLinkState();
+            }
+        }, 1000);
+    }
+
+    function updateResendLinkState() {
+        if (timeRemaining <= 0) {
+            resendLink.classList.remove('disabled');
+            resendLink.textContent = "Didn't receive code? Resend";
+            canResend = true;
+        } else if (resendCooldown > 0) {
+            resendLink.classList.add('disabled');
+            resendLink.textContent = `Resend available in ${resendCooldown}s`;
+            canResend = false;
+        } else {
+            resendLink.classList.remove('disabled');
+            resendLink.textContent = "Didn't receive code? Resend";
+            canResend = true;
+        }
     }
 
     function updateTimerDisplay() {
@@ -207,18 +245,29 @@ document.addEventListener('DOMContentLoaded', function() {
         messageContainer.innerHTML = '';
 
         try {
-            const response = await fetch('http://localhost:3001/api/signup/verify-otp', {
+            const response = await fetch(`${API_BASE_URL}/api/signup/verify-otp`, {
                 method: 'POST',
                 headers: {
                     'Content-Type': 'application/json'
                 },
                 body: JSON.stringify({
                     email: email,
-                    otp: otp
+                    otp: otp,
+                    firstName: signupData.firstName,
+                    lastName: signupData.lastName,
+                    phone: signupData.phone,
+                    profileType: profileType
                 })
             });
 
-            const data = await response.json();
+            const responseText = await response.text();
+            let data;
+            try {
+                data = JSON.parse(responseText);
+            } catch (parseError) {
+                console.error('OTP verify response parse error:', parseError, responseText);
+                throw new Error('Unexpected server response. Please try again.');
+            }
 
             if (!response.ok) {
                 throw new Error(data.message || 'Verification failed');
@@ -257,7 +306,10 @@ document.addEventListener('DOMContentLoaded', function() {
 
         } catch (error) {
             console.error('OTP verification error:', error);
-            showMessage(error.message || 'Verification failed. Please try again.', 'error');
+            const friendlyMessage = error.message === 'Failed to fetch'
+                ? 'Server not reachable. Please check that the backend is running.'
+                : error.message || 'Verification failed. Please try again.';
+            showMessage(friendlyMessage, 'error');
             showOTPError();
             
             // Re-enable inputs
@@ -279,49 +331,61 @@ document.addEventListener('DOMContentLoaded', function() {
     resendLink.addEventListener('click', async function(e) {
         e.preventDefault();
 
-        if (!canResend && timeRemaining > 0) {
-            showMessage('Please wait for the code to expire before requesting a new one.', 'info');
+        if (!canResend) {
+            const message = resendCooldown > 0
+                ? `Please wait ${resendCooldown}s before requesting another code.`
+                : 'Please wait a moment before requesting a new code.';
+            showMessage(message, 'info');
             return;
         }
 
-        // Disable resend link
+        if (resendLink.classList.contains('disabled')) {
+            return;
+        }
+
+        // Disable resend link and show loading state
         resendLink.classList.add('disabled');
         resendLink.textContent = 'Sending...';
 
         try {
-            const response = await fetch('http://localhost:3001/api/signup/resend-otp', {
+            const response = await fetch(`${API_BASE_URL}/api/signup/resend-otp`, {
                 method: 'POST',
                 headers: {
                     'Content-Type': 'application/json'
                 },
-                body: JSON.stringify({
-                    email: email
-                })
+                body: JSON.stringify({ email })
             });
 
-            const data = await response.json();
+            const responseText = await response.text();
+            let data;
+            try {
+                data = JSON.parse(responseText);
+            } catch (parseError) {
+                console.error('Resend OTP response parse error:', parseError, responseText);
+                throw new Error('Unexpected server response while resending OTP.');
+            }
 
             if (!response.ok) {
                 throw new Error(data.message || 'Failed to resend OTP');
             }
 
-            // Reset timer
+            // Reset timer and start resend cooldown
             clearInterval(timerInterval);
+            clearInterval(resendCooldownInterval);
             timeRemaining = 600;
+            resendCooldown = 60;
             canResend = false;
             startTimer();
-
-            // Clear OTP inputs
+            startResendCooldown();
             clearOTP();
-
-            // Show success message
             showMessage('New verification code sent to your email!', 'success');
-            resendLink.textContent = "Didn't receive code? Resend";
-            resendLink.classList.remove('disabled');
 
         } catch (error) {
             console.error('Resend OTP error:', error);
-            showMessage(error.message || 'Failed to resend code. Please try again.', 'error');
+            const friendlyMessage = error.message === 'Failed to fetch'
+                ? 'Server not reachable. Please check that the backend is running.'
+                : error.message || 'Failed to resend code. Please try again.';
+            showMessage(friendlyMessage, 'error');
             resendLink.textContent = "Didn't receive code? Resend";
             resendLink.classList.remove('disabled');
         }

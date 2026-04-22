@@ -8,6 +8,7 @@ document.addEventListener('DOMContentLoaded', function() {
     const profileDescDisplay = document.getElementById('profileDescDisplay');
     const selectedProfile = document.getElementById('selectedProfile');
     let selectedProfileType = '';
+    const API_BASE_URL = window.API_BASE_URL || 'http://localhost:3001';
 
     // Profile type selection
     profileOptions.forEach(option => {
@@ -68,12 +69,28 @@ document.addEventListener('DOMContentLoaded', function() {
             lastName: formData.get('lastName'),
             email: formData.get('email'),
             phone: formData.get('phone'),
-            password: formData.get('password')
+            password: formData.get('password'),
+            confirmPassword: formData.get('confirmPassword')
         };
 
         // Validate required fields
-        if (!userData.firstName || !userData.lastName || !userData.email || !userData.phone) {
+        if (!userData.firstName || !userData.lastName || !userData.email || !userData.phone || !userData.password || !userData.confirmPassword) {
             showError('Please fill in all required fields');
+            return;
+        }
+
+        if (userData.password !== userData.confirmPassword) {
+            showError('Passwords do not match');
+            return;
+        }
+
+        if (userData.password.length < 6) {
+            showError('Password must be at least 6 characters long');
+            return;
+        }
+
+        if (!selectedProfileType) {
+            showError('Please choose a profile type before signing up');
             return;
         }
 
@@ -91,11 +108,12 @@ document.addEventListener('DOMContentLoaded', function() {
         signupBtn.disabled = true;
 
         try {
-            const resp = await fetch('http://localhost:3001/api/signup/request-otp', {
+            const resp = await fetch(`${API_BASE_URL}/api/signup/request-otp`, {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({
                     email: userData.email,
+                    password: userData.password,
                     firstName: userData.firstName,
                     lastName: userData.lastName,
                     phone: userData.phone,
@@ -106,11 +124,18 @@ document.addEventListener('DOMContentLoaded', function() {
             });
             
             if (!resp.ok) {
-                const errorData = await resp.json();
-                throw new Error(errorData.message || 'Failed to send verification code');
+                const errorText = await resp.text();
+                let errorData;
+                try {
+                    errorData = JSON.parse(errorText);
+                } catch (parseError) {
+                    console.error('OTP request response parse error:', parseError, errorText);
+                }
+                throw new Error((errorData && errorData.message) || 'Failed to send verification code');
             }
             
             const data = await resp.json();
+            console.log('OTP request response:', data);
             console.log('OTP sent successfully:', data);
             
             // Show success message
@@ -120,6 +145,12 @@ document.addEventListener('DOMContentLoaded', function() {
             // Store email in localStorage for OTP verification page
             localStorage.setItem('signupEmail', userData.email);
             localStorage.setItem('signupProfileType', userData.profileType);
+            localStorage.setItem('signupData', JSON.stringify({
+                firstName: userData.firstName,
+                lastName: userData.lastName,
+                phone: userData.phone,
+                profileType: userData.profileType
+            }));
             
             // Redirect to OTP verification page after short delay
             setTimeout(() => {
@@ -127,8 +158,11 @@ document.addEventListener('DOMContentLoaded', function() {
             }, 1000);
             
         } catch (err) {
-            console.error('OTP request failed:', err.message);
-            showError('Failed to send verification code: ' + err.message);
+            console.error('OTP request failed:', err.message, err);
+            const friendlyMessage = err.message === 'Failed to fetch'
+                ? 'Server not reachable. Please check that the backend is running.'
+                : err.message || 'Failed to send verification code. Please try again.';
+            showError('Failed to send verification code: ' + friendlyMessage);
             signupBtn.innerHTML = originalText;
             signupBtn.classList.remove('loading');
             signupBtn.disabled = false;

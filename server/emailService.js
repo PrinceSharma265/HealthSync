@@ -18,7 +18,7 @@ const createTransporter = () => {
   const smtpPass = process.env.SMTP_PASS || process.env.EMAIL_PASSWORD;
 
   if (!smtpUser || !smtpPass) {
-    throw new Error('Email service not configured. Please set SMTP_USER and SMTP_PASS in .env file. See OTP_SETUP_GUIDE.md for instructions.');
+    return null;
   }
 
   // Default: SMTP configuration (Gmail, Outlook, or custom SMTP)
@@ -47,6 +47,12 @@ const createTransporter = () => {
 export async function sendOTPEmail(email, otp) {
   try {
     const transporter = createTransporter();
+
+    if (!transporter) {
+      console.warn('SMTP not configured. Simulating OTP send for', email);
+      console.log(`Simulated signup OTP for ${email}: ${otp}`);
+      return { success: true, simulated: true, message: 'Email service not configured. OTP logged to server console.' };
+    }
 
     const mailOptions = {
       from: process.env.EMAIL_FROM || process.env.SMTP_USER || 'noreply@healthsync.com',
@@ -214,6 +220,12 @@ export async function sendOTPEmail(email, otp) {
 export async function sendPasswordResetOTPEmail(email, otp) {
   try {
     const transporter = createTransporter();
+
+    if (!transporter) {
+      console.warn('SMTP not configured. Simulating password reset OTP send for', email);
+      console.log(`Simulated password reset OTP for ${email}: ${otp}`);
+      return { success: true, simulated: true, message: 'Email service not configured. OTP logged to server console.' };
+    }
 
     const mailOptions = {
       from: process.env.EMAIL_FROM || process.env.SMTP_USER || 'noreply@healthsync.com',

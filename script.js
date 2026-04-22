@@ -90,15 +90,17 @@ document.addEventListener('DOMContentLoaded', function() {
     });
 
     // Event Listeners
-    if (loginBtn && loginModal) {
-        loginBtn.addEventListener('click', () => {
-            openModal(loginModal);
+    if (loginBtn) {
+        loginBtn.addEventListener('click', (e) => {
+            e.preventDefault();
+            window.location.href = 'login.html';
         });
     }
 
-    if (signupBtn && signupModal) {
-        signupBtn.addEventListener('click', () => {
-            openModal(signupModal);
+    if (signupBtn) {
+        signupBtn.addEventListener('click', (e) => {
+            e.preventDefault();
+            window.location.href = 'signup.html';
         });
     }
 
@@ -280,7 +282,7 @@ document.addEventListener('DOMContentLoaded', function() {
             const removeLoading = addLoadingState(submitButton, 'Sending...');
 
             try {
-                const response = await fetch('http://localhost:3001/api/contact', {
+                const response = await fetch('http://localhost:3003/api/contact', {
                     method: 'POST',
                     headers: {
                         'Content-Type': 'application/json',

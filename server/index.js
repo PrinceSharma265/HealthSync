@@ -1,3 +1,4 @@
+
 import 'dotenv/config';
 import express from 'express';
 import cors from 'cors';
@@ -13,8 +14,13 @@ import crypto from 'crypto';
 import { sendOTPEmail, sendPasswordResetOTPEmail, sendContactEmail, sendFollowupReminderEmail } from './emailService.js';
 
 const app = express();
-app.use(cors());
+app.use(cors({ origin: ['http://localhost:3000', 'http://localhost:3001', 'http://127.0.0.1:3000'] }));
 app.use(express.json());
+
+app.use((req, res, next) => {
+  console.log(`[API] ${req.method} ${req.originalUrl}`);
+  next();
+});
 
 // Configure multer for file uploads
 const __filename = fileURLToPath(import.meta.url);
@@ -256,6 +262,7 @@ app.post(
   '/api/signup/request-otp',
   [
     body('email').isEmail().normalizeEmail(),
+    body('password').isLength({ min: 6 }),
     body('firstName').notEmpty().trim(),
     body('lastName').notEmpty().trim(),
     body('profileType').isIn(['patient', 'doctor']),
@@ -271,7 +278,7 @@ app.post(
       return res.status(400).json({ errors: errors.array() });
     }
 
-    const { email, firstName, lastName, phone, profileType, doctorProfile, gender, age } = req.body;
+    const { email, password, firstName, lastName, phone, profileType, doctorProfile, gender, age } = req.body;
     
     try {
       // Check if email already exists
@@ -310,10 +317,12 @@ app.post(
       const otpHash = await bcrypt.hash(otp, 10);
 
       // Store user data as JSON
+      const passwordHash = await bcrypt.hash(password, 10);
       const userData = {
         firstName,
         lastName,
         phone: phone || null,
+        passwordHash,
         profileType,
         doctorProfile: doctorProfile || null,
         gender: gender || null,
@@ -448,7 +457,7 @@ app.post(
       // Create user account with OTP hash as password
       const [result] = await pool.query(
         'INSERT INTO users (email, password_hash, first_name, last_name, phone, gender, age, role) VALUES (?, ?, ?, ?, ?, ?, ?, ?)',
-        [email, otpRecord.otp_hash, userData.firstName, userData.lastName, userData.phone, userData.gender, userData.age, userData.profileType]
+        [email, userData.passwordHash, userData.firstName, userData.lastName, userData.phone, userData.gender, userData.age, userData.profileType]
       );
 
       const userId = result.insertId;
@@ -3646,6 +3655,12 @@ setInterval(checkAndSendReminders, 60 * 60 * 1000);
 checkAndSendReminders();
 
 console.log('✅ Daily reminder checker initialized (runs every hour)');
+
+// Generic error handler
+app.use((err, req, res, next) => {
+  console.error('Unhandled error:', err);
+  return res.status(500).json({ status: 'error', message: 'Internal server error. Please try again later.' });
+});
 
 const port = process.env.PORT || 3001;
 app.listen(port, () => console.log(`Server listening on ${port}`));

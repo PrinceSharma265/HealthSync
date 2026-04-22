@@ -637,7 +637,17 @@
                     <label for="phone">Phone Number</label>
                     <input type="tel" id="phone" name="phone" required>
                 </div>
-                
+
+                <div class="form-group">
+                    <label for="password">Create Password</label>
+                    <input type="password" id="password" name="password" minlength="6" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="confirmPassword">Confirm Password</label>
+                    <input type="password" id="confirmPassword" name="confirmPassword" minlength="6" required>
+                </div>
+
                 <div class="form-options">
                     <label class="checkbox-container">
                         <input type="checkbox" id="agreeTerms" required>
@@ -667,6 +677,7 @@
             }
         });
     </script>
+    <script src="api-config.js"></script>
     <script src="signup.js"></script>
     <script src="back-button.js"></script>
 </body>

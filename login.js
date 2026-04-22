@@ -9,6 +9,7 @@ document.addEventListener('DOMContentLoaded', function() {
     const loginButton = document.querySelector('.login-btn');
     const emailInput = document.getElementById('email');
     const passwordInput = document.getElementById('password');
+    const API_BASE_URL = window.API_BASE_URL || 'http://localhost:3001';
     let selectedProfileType = '';
 
     // Add loading state to button
@@ -124,7 +125,7 @@ document.addEventListener('DOMContentLoaded', function() {
         setLoadingState(true);
         
         try {
-            const response = await fetch('http://localhost:3001/api/login', {
+            const response = await fetch(`${API_BASE_URL}/api/login`, {
                 method: 'POST',
                 headers: {
                     'Content-Type': 'application/json'
